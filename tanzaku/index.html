@@ -23,11 +23,44 @@ header{max-width:1450px;margin:auto;padding:30px clamp(14px,4vw,52px) 18px}.eyeb
 .collapse-text{font-size:clamp(22px,4vw,32px);font-weight:900;line-height:1.5;letter-spacing:.13em;overflow-wrap:anywhere;word-break:break-all;padding:14px 10px;background:var(--ink);color:var(--headline)}
 .device.corrupted .band{border-bottom-style:dashed}
 .device.corrupted .warning{overflow-wrap:anywhere}
+
+/* Stable grouped controls; long labels never change the button geometry. */
+.toolbar{display:block;padding:8px clamp(12px,4vw,52px)}
+.primary-controls{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;max-width:1346px;margin:auto}
+.toolbar .controls{gap:6px;min-width:0}
+.toolbar button,.toolbar select{min-height:36px;line-height:1.25;max-width:100%;font-family:system-ui,sans-serif}
+.receive-controls button{min-width:78px}
+.playback-controls button{min-width:105px;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.playback-controls #scroll{min-width:126px}
+.toolbar .receive-primary{border-color:var(--cyan);color:var(--cyan)}
+.toolbar .status{margin-left:auto;width:auto;white-space:normal}
+.advanced{max-width:1346px;margin:7px auto 0;border-top:1px solid var(--line);padding-top:5px}
+.advanced summary{font-size:12px;line-height:1.5;color:var(--muted);cursor:pointer;padding:4px 2px;width:fit-content}
+.advanced summary:focus-visible{outline:2px solid var(--yellow)}
+.advanced-body{display:grid;gap:8px;padding:7px 0 3px}
+.special-controls,.settings{display:flex;align-items:center;gap:7px 12px;flex-wrap:wrap;min-width:0}
+.special-controls label{font-size:12px;color:var(--muted)}
+.special-controls #special-type{flex:0 1 200px;min-width:0}
+#special{border-color:#d16b9e;color:#f6b0d0}
+.clear-control{margin-left:auto;color:#d8a9ad}
+.toolbar:has(.advanced[open]){position:relative}
+@media(max-width:760px){.primary-controls{gap:7px}.toolbar{position:relative}.toolbar .status{width:100%;margin:0}.playback-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}.playback-controls button,.playback-controls #scroll{min-width:0;font-size:11px;padding:8px 3px}.special-controls #special-type{flex:1 1 130px}.special-controls #special{flex:0 1 auto}.clear-control{margin-left:0}}
+.omen .band{border-bottom:3px double var(--accent)}
+.omen .omen-heading{background:var(--ink);color:var(--headline);text-align:center;font-family:system-ui,sans-serif;font-weight:1000;font-size:clamp(44px,8vw,68px);line-height:1.2;padding:16px 10px 8px;letter-spacing:.16em;overflow-wrap:anywhere}
+.omen .art svg{width:min(100%,250px);aspect-ratio:2/1}
+.omen .omen-body{background:var(--ink);color:var(--paper);padding:12px;display:grid;gap:10px;min-width:0}
+.omen .omen-main{font:900 clamp(26px,4vw,38px)/1.35 system-ui,sans-serif;color:var(--headline);margin:0;overflow-wrap:anywhere}
+.omen .omen-row{display:grid;grid-template-columns:minmax(3em,auto) minmax(0,1fr);gap:8px;border-top:1px solid var(--accent);padding-top:7px;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.omen .omen-row b{color:var(--accent)}
+.omen.doom{border-color:#d05243;box-shadow:0 0 20px #ad211c40,0 10px 24px #0008}
+.omen.misfortune{border-color:#c9ac6b;box-shadow:0 0 20px #b78a3840,0 10px 24px #0008}
 </style>
 </head>
 <body>
 <header><div class="eyebrow">PUBLIC REVELATION NETWORK // CH. 09 // UNAUTHORIZED RECEPTION</div><h1>終末<span>広報網</span></h1><p class="intro">電子短冊無限生成機 / 祈祷・行政命令・救済広告・未確認電文を受信中。<br>架空の世界観を表現する手続き型生成アートです。識別コードは装飾用です。</p></header>
-<nav class="toolbar" aria-label="生成設定"><div class="controls"><button id="one">受信 +1</button><button id="batch">受信 +8</button><button id="auto" aria-pressed="true">自動受信 ON</button><button id="scroll" aria-pressed="false">自動スクロール OFF</button><button id="motion" aria-pressed="true">演出 ON</button><button id="rare">異常札受信</button><button id="noise">ノイズ札受信</button><button id="hex">HEX札受信</button><button id="collapse">崩壊札受信</button><button id="clear">消去</button></div><label class="setting">系統 <select id="mode"><option value="mixed">混線 / 全系統</option><option value="sign">終末看板</option><option value="ofuda">電子御札</option><option value="admin">中央広報</option><option value="wide">都市掲示</option></select></label><label class="setting">間隔 <input id="interval" type="range" min="1" max="8" value="3" step="1"><span id="seconds">3秒</span></label><label class="setting">異常率 <input id="rate" type="range" min="0" max="100" value="8" step="1"><span id="percent">8%</span></label><div class="status">受信 <strong id="count">0</strong> / 異常 <strong id="faults">0</strong> / 保持上限 48</div></nav>
+<nav class="toolbar" aria-label="生成設定">
+<div class="primary-controls"><div class="controls receive-controls"><button id="one" class="receive-primary">受信 +1</button><button id="batch">受信 +8</button></div><div class="controls playback-controls"><button id="auto" aria-pressed="true">自動受信 ON</button><button id="scroll" aria-pressed="false">スクロール OFF</button><button id="motion" aria-pressed="true">演出 ON</button></div><div class="status">受信 <strong id="count">0</strong> / 異常 <strong id="faults">0</strong> / 保持 48</div></div>
+<details class="advanced" id="advanced"><summary>特殊札・詳細設定</summary><div class="advanced-body"><div class="special-controls"><label for="special-type">特殊札</label><select id="special-type"><option value="random">異常札（ランダム）</option><option value="noise">ノイズ札</option><option value="hex">HEXダンプ札</option><option value="collapse">構文崩壊札</option><option value="doom">終末札</option><option value="misfortune">大凶札</option></select><button id="special">特殊札を受信</button></div><div class="settings"><label class="setting">系統 <select id="mode"><option value="mixed">混線 / 全系統</option><option value="sign">終末看板</option><option value="ofuda">電子御札</option><option value="admin">中央広報</option><option value="wide">都市掲示</option></select></label><label class="setting">間隔 <input id="interval" type="range" min="1" max="8" value="3" step="1"><span id="seconds">3秒</span></label><label class="setting">異常率 <input id="rate" type="range" min="0" max="100" value="8" step="1"><span id="percent">8%</span></label><button id="clear" class="clear-control">札を消去</button></div></div></details></nav>
 <main id="gallery" aria-label="受信した電子短冊"></main>
 <script>
 'use strict';
@@ -64,7 +97,7 @@ case 'impossible':name='矛盾結界';s=poly(100,50,45,7,0,3)+poly(100,50,31,9,.
 for(let i=0;i<5;i++){let y=10+i*20;s+=`<path d="M5 ${y}h${4+Math.floor(r()*10)}M195 ${y}h-${4+Math.floor(r()*10)}"/>`}
 return {name,svg:`<svg viewBox="0 0 200 100" role="img" aria-label="${name}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"><path d="M2 14V2H14 M186 2h12v12 M2 86v12h12 M186 98h12V86" opacity=".55"/>${s}</svg>`}}
 const kinds=['mandala','eye','circuit','wave','glyph','orbit','labyrinth','impossible'];let total=0,errors=0,timer=null,auto=true,scrolling=false,motion=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,carry=0;
-function makeTag(force=false){if(typeof force==="string")return corruptTag(force);let mode=$('mode').value;if(mode==='mixed')mode=pick(['sign','sign','ofuda','ofuda','admin','wide']);const bad=force||chance(Number($('rate').value)/100);if(bad){const p=Math.random();if(p<.25)return corruptTag('noise');if(p<.50)return corruptTag('hex');if(p<.65)return corruptTag('collapse')}const id=hex(8)+'-'+hex(4),agency=pick(D.agency),anomaly=pick(D.anomaly),kind=pick(kinds),art=motif(id,kind),code=garble(),pal=bad?pick([palettes[2],palettes[0],palettes[1]]):mode==='sign'?pick([palettes[0],palettes[0],palettes[0],palettes[4]]):pick(palettes),main=bad?pick(D.error):mode==='ofuda'?pick(D.objects)+pick(D.rites):mode==='sign'?(chance(.7)?pick(D.sign):pick(D.subject)+pick(D.verdict)):pick(D.command),sub=bad?pick(D.error):pick(D.motto),warn=bad?anomaly:pick(D.warning),aux=pick(D.motto),vertical=mode==='ofuda'||(mode==='sign'&&chance(.24)),vsize=main.length>17?25:main.length>12?29:35,header=mode==='wide'?pick(D.place):agency,tag=document.createElement('article');
+function makeTag(force=false){if(typeof force==="string")return ["doom","misfortune"].includes(force)?omenTag(force):corruptTag(force);let mode=$('mode').value;if(mode==='mixed')mode=pick(['sign','sign','ofuda','ofuda','admin','wide']);const bad=force||chance(Number($('rate').value)/100);if(bad){const p=Math.random();if(p<.20)return corruptTag('noise');if(p<.40)return corruptTag('hex');if(p<.55)return corruptTag('collapse');if(p<.65)return omenTag('doom');if(p<.80)return omenTag('misfortune')}const id=hex(8)+'-'+hex(4),agency=pick(D.agency),anomaly=pick(D.anomaly),kind=pick(kinds),art=motif(id,kind),code=garble(),pal=bad?pick([palettes[2],palettes[0],palettes[1]]):mode==='sign'?pick([palettes[0],palettes[0],palettes[0],palettes[4]]):pick(palettes),main=bad?pick(D.error):mode==='ofuda'?pick(D.objects)+pick(D.rites):mode==='sign'?(chance(.7)?pick(D.sign):pick(D.subject)+pick(D.verdict)):pick(D.command),sub=bad?pick(D.error):pick(D.motto),warn=bad?anomaly:pick(D.warning),aux=pick(D.motto),vertical=mode==='ofuda'||(mode==='sign'&&chance(.24)),vsize=main.length>17?25:main.length>12?29:35,header=mode==='wide'?pick(D.place):agency,tag=document.createElement('article');
 tag.className='device new'+(mode==='wide'?' wide':'')+(bad?' anomaly':'');['--ink','--paper','--accent','--headline','--alert','--alertInk'].forEach((k,i)=>tag.style.setProperty(k,pal[i]));tag.style.setProperty('--vsize',vsize+'px');const ticker=`${bad?anomaly:'PUBLIC REVELATION NETWORK'} // ${aux} // ${id}　　`;const artHTML=`<div class="art">${art.svg}</div>`;const msg=`<div class="message${vertical?' vertical':''}">${vertical?`<span class="side">${bad?'異常受信':'祈祷認証'}</span>`:''}<h2 class="headline">${esc(main)}</h2><div class="sub">${esc(sub)}</div></div>`;
 tag.innerHTML=`<div class="bezel"><span>PRN / E-PAPER・09</span><span>${esc(id.slice(0,8))}</span><i class="led${bad?' pulse':''}"></i></div><div class="screen"><div class="band"><div class="micro">${labels[mode]} // ${esc(art.name)}</div><div class="issuer">${esc(header)}</div><span class="badge${bad?' pulse':''}">${bad?'⚠ 異常札 / UNVERIFIED':'認証済 / AUTHORIZED'}</span></div>${mode==='wide'?`<div class="wide-content">${artHTML}${msg}</div>`:artHTML+msg}<div class="decree">${esc(bad?pick(D.error):aux)}</div><div class="warning">${esc(warn)}</div><div class="code">${barcode(id+code)}<span class="garble">${esc(code)}</span><div class="serial"><span>SIG//${id}</span><span>${bad?'CRC: FAIL':'CRC: '+hex(4)}</span></div></div><div class="foot">${esc(agency)} // ${bad?'発行元不明':'再配布許可待ち'}<br>NOT BEFORE: ${bad?'▒▒▒▒':hex(4)+'.'+hex(2)}</div><div class="ticker" aria-hidden="true"><div class="ticker-inner"><span>${esc(ticker)}</span><span>${esc(ticker)}</span></div></div></div>`;
 $('gallery').append(tag);total++;if(bad)errors++;while($('gallery').children.length>48)$('gallery').firstElementChild.remove();$('count').textContent=total.toLocaleString();$('faults').textContent=errors.toLocaleString();return tag}
@@ -106,11 +139,41 @@ function corruptTag(type){
  $('gallery').append(tag);total++;errors++;while($('gallery').children.length>48)$('gallery').firstElementChild.remove();$('count').textContent=total.toLocaleString();$('faults').textContent=errors.toLocaleString();return tag;
 }
 
+
+const omenData={
+ doom:{head:'終末',en:'FINAL REVELATION',issuers:['終末予測庁','第零審判局','最終救済放送局','世界終了管理機構'],main:['最後の朝は予約されていない','世界の終了処理が始まる','審判機に応答はありません','未来の配信を終了しました','神託は最後の一行を失った','全ての時計は零を指す','明日は未定義である','終末は既に記録されている','最後の人間を照合できません','世界の再起動は承認されなかった'],rows:[['時刻',['未定義','00:00:00','NOT BEFORE: NEVER','時刻同期不能']],['救済',['認証待ち','宛先消失','保留中','対象外']],['世界',['終了待機','原本不明','最終版','再起動不可']],['神託',['応答なし','署名欠落','未配信','NULL']]],warn:['FINAL SIGNAL // NO ACK','END OF WORLD / STATUS UNKNOWN','REVELATION 0xFFFF','NO FURTHER BROADCAST']},
+ misfortune:{head:'大凶',en:'UNFAVORABLE ORACLE',issuers:['電脳御籤局','第九電子祭祀院','無人神託端末','不吉予測管理局'],main:['願いは受理されたが宛先がない','祈れば祈るほど帯域を失う','あなたの運命は照合不能','幸運の利用期限が切れた','待人は複製されている','福は別の人格へ転送された','運命の原本は見つからない','本日の加護は欠番である','凶兆の再計算に失敗','願いの送信先を確認せよ'],rows:[['願望',['受付不能','誤配送','再申請不可','応答待ち']],['待人',['複製体のみ','所在不明','未生成','別回線']],['失物',['記憶領域に残留','復元不能','照合待ち','所有者不明']],['通信',['混線','認証失敗','低帯域','祈祷待ち']],['加護',['期限切れ','在庫なし','署名不明','欠番']]],warn:['FORTUNE: 0x00','BLESSING NOT FOUND','ORACLE CHECKSUM FAIL','LUCK / ACCESS DENIED']}
+};
+function omenArt(id,type){
+ const r=rng(id),p=(rad,a)=>[100+rad*Math.cos(a),50+rad*Math.sin(a)].map(v=>v.toFixed(1)).join(' ');let s='';
+ if(type==='doom'){
+  const n=8+Math.floor(r()*9);
+  s='<circle cx="100" cy="50" r="38"/><circle cx="100" cy="50" r="29"/><circle cx="100" cy="50" r="15" stroke-dasharray="2 4"/><path d="M100 6V94M56 50H144" stroke-dasharray="3 5"/>';
+  for(let i=0;i<n;i++){const a=i*2*Math.PI/n;s+='<path d="M'+p(33,a)+'L'+p(46,a+.08)+'L'+p(33,a+.20)+'" />'}
+  s+='<path d="M82 31L117 69M118 31L83 69" stroke-width="3"/>';
+  for(let i=0;i<14;i++){let x=8+Math.floor(r()*180),y=8+Math.floor(r()*84);s+='<path d="M'+x+' '+y+'h'+(2+Math.floor(r()*9))+'" opacity=".45"/>'}
+ }else{
+  for(let i=0;i<7;i++){const a=i*2*Math.PI/7,offset=.12+r()*.3;s+='<path d="M'+p(12,a)+'L'+p(43,a+offset)+'L'+p(29,a+1)+'L'+p(43,a+1.7)+'Z"/>'}
+  s+='<circle cx="100" cy="50" r="43" stroke-dasharray="3 4"/><path d="M88 40H112V60H88Z M88 40L112 60M112 40L88 60"/>';
+  for(const x of [18,36,164,182]){const y=12+Math.floor(r()*10);s+='<path d="M'+x+' '+y+'v65m-5 -50l10 9 -10 9 10 9m-10 14h10"/>'}
+ }
+ return '<svg viewBox="0 0 200 100" role="img" aria-label="'+(type==='doom'?'終末環':'逆転神託紋')+'" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 15V2H15M185 2H198V15M2 85V98H15M185 98H198V85"/>'+s+'</svg>';
+}
+function omenTag(type){
+ const o=omenData[type],id=hex(8)+'-'+hex(4),code=garble(),warn=pick(o.warn),issuer=pick(o.issuers),main=pick(o.main),pal=type==='doom'?pick([['#160b0c','#f0ded0','#ff7254','#ffdd37','#8d2424','#fff1d2'],['#100d0b','#f1e6c8','#ffce4c','#ff654f','#681c16','#ffeac7']]):pick([['#14100f','#eee4ce','#e6b86a','#f2d06a','#7c293d','#fff2da'],['#160e1e','#ebdfd0','#d5a0ff','#ffe25a','#582648','#fff3e7']]);
+ const tag=document.createElement('article');tag.className='device new anomaly omen '+type;
+ ['--ink','--paper','--accent','--headline','--alert','--alertInk'].forEach((k,i)=>tag.style.setProperty(k,pal[i]));
+ const rows=o.rows.map(([label,values])=>'<div class="omen-row"><b>'+esc(label)+'</b><span>'+esc(pick(values))+'</span></div>').join('');
+ const ticker=warn+' // '+id+' // '+garble()+'　　';
+ tag.innerHTML='<div class="bezel"><span>PRN / ORACLE・09</span><span>'+id.slice(0,8)+'</span><i class="led pulse"></i></div><div class="screen"><div class="band"><div class="micro">'+esc(o.en)+' // RESTRICTED SIGNAL</div><div class="issuer">'+esc(issuer)+'</div><span class="badge pulse">'+esc(o.head)+'札 / UNVERIFIED</span></div><div class="omen-heading">'+esc(o.head)+'</div><div class="art">'+omenArt(id,type)+'</div><div class="omen-body"><h2 class="omen-main">'+esc(main)+'</h2>'+rows+'</div><div class="warning">'+esc(warn)+'</div><div class="code">'+barcode(id+code)+'<span class="garble">'+esc(code)+'</span><div class="serial"><span>SIG//'+id+'</span><span>CRC: FAIL</span></div></div><div class="foot">'+esc(issuer)+' // NOT BEFORE: '+hex(4)+'<br>架空神託 / '+esc(garble())+'</div><div class="ticker" aria-hidden="true"><div class="ticker-inner"><span>'+esc(ticker)+'</span><span>'+esc(ticker)+'</span></div></div></div>';
+ $('gallery').append(tag);total++;errors++;while($('gallery').children.length>48)$('gallery').firstElementChild.remove();$('count').textContent=total.toLocaleString();$('faults').textContent=errors.toLocaleString();return tag;
+}
+
 function batch(n){for(let i=0;i<n;i++)makeTag()}
 function toggleButton(id,on,label){const b=$(id);b.setAttribute('aria-pressed',String(on));b.textContent=label+' '+(on?'ON':'OFF')}
 function start(){clearInterval(timer);timer=null;if(auto)timer=setInterval(()=>makeTag(),Number($('interval').value)*1000)}
-function tick(t){if(scrolling&&last){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)window.scrollBy(0,dy);else if(!auto)window.scrollTo(0,0)}}else carry=0;last=t;requestAnimationFrame(tick)}
-$('one').onclick=()=>makeTag();$('batch').onclick=()=>batch(8);$('rare').onclick=()=>makeTag(true);$('noise').onclick=()=>makeTag('noise');$('hex').onclick=()=>makeTag('hex');$('collapse').onclick=()=>makeTag('collapse');$('auto').onclick=()=>{auto=!auto;toggleButton('auto',auto,'自動受信');start()};$('scroll').onclick=()=>{scrolling=!scrolling;toggleButton('scroll',scrolling,'自動スクロール')};$('motion').onclick=()=>{motion=!motion;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出')};$('clear').onclick=()=>{$('gallery').replaceChildren();total=errors=0;$('count').textContent=$('faults').textContent='0'};$('interval').oninput=()=>{$('seconds').textContent=$('interval').value+'秒';start()};$('rate').oninput=()=>{$('percent').textContent=$('rate').value+'%'};
-if(motion)scrolling=true;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出');toggleButton('scroll',scrolling,'自動スクロール');batch(12);start();requestAnimationFrame(tick);
+function tick(t){if(scrolling&&last&&!$('advanced').open&&!document.querySelector('.toolbar:focus-within')&&!document.querySelector('.toolbar:hover')){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)window.scrollBy(0,dy);else if(!auto)window.scrollTo(0,0)}}else carry=0;last=t;requestAnimationFrame(tick)}
+$('one').onclick=()=>makeTag();$('batch').onclick=()=>batch(8);$('special').onclick=()=>{const type=$('special-type').value;makeTag(type==='random'?true:type)};$('auto').onclick=()=>{auto=!auto;toggleButton('auto',auto,'自動受信');start()};$('scroll').onclick=()=>{scrolling=!scrolling;toggleButton('scroll',scrolling,'スクロール')};$('motion').onclick=()=>{motion=!motion;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出')};$('clear').onclick=()=>{$('gallery').replaceChildren();total=errors=0;$('count').textContent=$('faults').textContent='0'};$('interval').oninput=()=>{$('seconds').textContent=$('interval').value+'秒';start()};$('rate').oninput=()=>{$('percent').textContent=$('rate').value+'%'};
+if(motion)scrolling=true;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出');toggleButton('scroll',scrolling,'スクロール');batch(12);start();requestAnimationFrame(tick);
 </script>
 </body></html>
