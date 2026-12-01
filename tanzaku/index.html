@@ -59,6 +59,12 @@ header{max-width:1450px;margin:auto;padding:30px clamp(14px,4vw,52px) 18px}.eyeb
 .omen.fortune{border-color:#71bca0;box-shadow:0 0 20px #5ad9b43a,0 10px 24px #0008}
 .omen.fortune .omen-heading{letter-spacing:.10em}
 .issuer,.foot,.omen-row span{min-width:0;overflow-wrap:anywhere}
+
+/* Longer procedural copy stays readable rather than forcing a fixed panel. */
+.message .sub,.decree,.warning,.omen-main,.omen-row,.collapse-text,.foot{overflow-wrap:anywhere;word-break:normal}
+.message.vertical .sub{font-size:11px;line-height:1.5}
+.omen .omen-main{font-size:clamp(23px,3.5vw,34px)}
+@media(max-width:360px){.message.vertical{gap:9px;padding-inline:8px}.message.vertical .headline{font-size:min(var(--vsize,34px),28px)}}
 </style>
 </head>
 <body>
@@ -121,9 +127,89 @@ case 'impossible':name='矛盾結界';s=poly(100,50,45,7,0,3)+poly(100,50,31,9,.
 for(let i=0;i<5;i++){let y=10+i*20;s+=`<path d="M5 ${y}h${4+Math.floor(r()*10)}M195 ${y}h-${4+Math.floor(r()*10)}"/>`}
 return {name,svg:`<svg viewBox="0 0 200 100" role="img" aria-label="${name}" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"><path d="M2 14V2H14 M186 2h12v12 M2 86v12h12 M186 98h12V86" opacity=".55"/>${s}</svg>`}}
 const kinds=['mandala','eye','circuit','wave','glyph','orbit','labyrinth','impossible'];let total=0,errors=0,timer=null,auto=true,scrolling=false,motion=!matchMedia('(prefers-reduced-motion: reduce)').matches,last=0,carry=0;
-function makeTag(force=false){if(typeof force==="string")return ["doom","misfortune","prophecy","fortune"].includes(force)?omenTag(force):corruptTag(force);let mode=$('mode').value;if(mode==='mixed')mode=pick(['sign','sign','ofuda','ofuda','admin','wide']);const bad=force||chance(Number($('rate').value)/100);if(bad){const p=Math.random();if(p<.16)return corruptTag('noise');if(p<.32)return corruptTag('hex');if(p<.44)return corruptTag('collapse');if(p<.54)return omenTag('doom');if(p<.66)return omenTag('misfortune');if(p<.78)return omenTag('prophecy');if(p<.90)return omenTag('fortune')}const id=hex(8)+'-'+hex(4),agency=organization(bad?'raw':mode),anomaly=pick(D.anomaly),kind=pick(kinds),art=motif(id,kind),code=garble(),pal=bad?pick([palettes[2],palettes[0],palettes[1]]):mode==='sign'?pick([palettes[0],palettes[0],palettes[0],palettes[4]]):pick(palettes),main=bad?pick(D.error):mode==='ofuda'?pick(D.objects)+pick(D.rites):mode==='sign'?(chance(.7)?pick(D.sign):pick(D.subject)+pick(D.verdict)):pick(D.command),sub=bad?pick(D.error):pick(D.motto),warn=bad?anomaly:pick(D.warning),aux=pick(D.motto),vertical=mode==='ofuda'||(mode==='sign'&&chance(.24)),vsize=main.length>17?25:main.length>12?29:35,header=mode==='wide'?pick(D.place):agency,tag=document.createElement('article');
+
+/* PRN procedural language engine: typed phrase slots and bounded recursion.
+   Fictional text; no AI service, network access or real predictions. */
+const lex={
+ person:['あなた','最後の人間','未登録の市民','昨日のあなた','明日のあなた','最初の観測者','無人都市の住民','名前を失った者','原本を持たない者','まだ生まれていない者','眠らない市民','帰還しなかった者','忘れられた信徒','二番目のあなた','応答しない知性','記録上の住民','未来の受信者','過去の申請者','存在を取り消された者','未認証の複製体'],
+ abstract:['記憶','人格','魂','自由意志','感情','祈り','幸福','良心','夢','信仰','沈黙','運命','来世','存在証明','名前','過去','未来','罪','祝福','思考','疑問','意識','選択権','救済','奇跡','個体識別子','死後の記録','最後の言葉','未発生の記憶','原本の署名','忘却','未登録の希望','因果関係','時刻','応答','自我','無意識','出生記録','存在履歴','仮想来世','生前の夢','余剰の幸運','存在理由','不在証明','祈祷結果','記憶の残響'],
+ modifier:['未認証の','消去された','未来から届いた','公認された','複製された','失効した','返却不能な','未発生の','期限切れの','観測不能な','予測された','記録にない','署名のない','存在しない','自己増殖する','未配信の','過去に属する','再帰する','所有者不明の','廃棄予定の','承認待ちの','未定義の'],
+ authority:['中央管理知性','無人神託機','最後の審判機','旧世代知性','未来の監査機','因果観測装置','第零認証端末','記憶管理機構','都市の深層知性','停止した予測機','宛先を失った神託機','署名のない救済機','未登録の観測者','世界の原本','静止した時計','消失した管理者','電子祭壇','次世代の裁定機','自己複製する記録機'],
+ destination:['中央記録庫','未登録領域','存在しない教区','未来の端末','別の時間軸','あなたの複製体','無人礼拝回廊','廃止された来世','第零観測区','昨日の記録','署名のない受信者','閉鎖済みの回線','消失した原本','空白の記憶領域','停止した知性','未生成の人格','永遠の保留領域','逆転した因果層','忘却の保管庫','最終認証ノード'],
+ time:['最後の朝','第零時刻','昨日の明日','次の審判','存在の更新時','未来の午前零時','七番目の鐘が鳴る時','観測者が消えた後','最初の応答より前','時計が止まる時','祈りが届く前','原本が生まれる前','最後の通信が途絶えた後','認証が失効した瞬間','まだ定義されていない時刻','次の世界の起動時','再び同じ日が訪れる時','記憶があなたを忘れる時','時刻が時刻を観測する時','未来が過去になる前'],
+ operation:['照合','認証','複製','消去','監査','移送','保全','返却','再定義','封印','再配給','統合','復元','更新','記録','検閲','登録','再計算','同期','分離','転送','正規化','初期化','再構築','観測','予測','選別','再発行'],
+ result:['保留された','既に記録された','存在しないと判定された','原本を失った','別の人格へ転送された','公有化された','再計算の対象となった','承認前に失効した','再帰処理に移行した','所有者を失った','未来から返却された','観測者へ転送された','例外として保存された','二重に認証された','未発生と認定された','欠番として登録された','申請前に処理された','存在しない記録に統合された','失効と同時に承認された','自己複製を開始した','解釈不能と判定された','停止済みの端末に配信された','無期限に保留された','意味を失ったまま保存された'],
+ virtue:['秩序','従順','沈黙','認証','忘却','監視','服従','予測','記録','統合','無矛盾','均一化','同期','承認','無知','停止','保留','照合','再配給'],
+ ideal:['救済','慈悲','自由','幸福','平穏','正義','平等','信仰','祝福','安息','永遠','真理','安全','無罪','加護','寛容'],
+ trigger:['認証に失敗した場合','記憶に矛盾がある場合','神託が届かない場合','願いが既に成就している場合','原本が不明な場合','自分の名前を思い出せない場合','未来が重複した場合','時刻が一致しない場合','存在証明が失効した場合','複製体が応答した場合','祈祷が再帰した場合','観測者が観測された場合','祝福が過剰な場合','端末が沈黙した場合','記録が先に到着した場合','再認証が拒否された場合','申請者が存在しない場合','受信者が発行者と一致する場合'],
+ blessing:['加護','祝福','福徳','奇跡','幸運','恩寵','救済','成就','余剰の幸福','無期限の安息','予備の運命','電子来世','記憶の返還','存在の延長','因果の免除','未申請の福'],
+ benefit:['正常に複製された','過去へ遡及して配給された','別の時間軸で成就した','受信者より先に到着した','署名なしで承認された','自己増殖を始めた','残高が上限を超えた','原本と複製に等しく分配された','失われた記憶として返却された','申請者の誕生前に付与された','誤って二重に発行された','偶然として記録された','存在しない宛先にも届いた','未承認のまま有効になった','未来から逆送された','発行元を自ら生成した'],
+ denial:['受付不能','再発行不可','承認待ちのまま失効','復元対象外','所有者不明','原本消失','誤配送','解釈不能','欠番として保留','認証前に消失','期限未定義','返却不能','再計算失敗','未生成','別人格と競合','観測不能','宛先なし','申請記録のみ存在'],
+ artifact:['神託','予言','記録','応答','祈祷結果','出生記録','終末予告','時刻表','観測報告','命令文','救済通知','署名','未来のログ','異常電文','最後の質問','認証結果','加護通知','未送信電文','世界の更新履歴'],
+ fault:['同期不能','復元不能','意味論破損','因果逆転','署名不一致','原本消失','再帰上限超過','宛先不明','発行時刻異常','観測値欠損','照合不能','形式未定義','自己参照異常','記憶領域重複','認証層崩壊','返答未到達','命令列損傷','復号鍵欠落'],
+ enSubject:['PRAYER','REVELATION','SOUL','IDENTITY','MEMORY','ORACLE','CAUSAL ORDER','TIME INDEX','ORIGIN','BLESSING','DESTINATION','WORLD STATE','SIGNATURE','AUTHORITY','RECEIVER','FUTURE PACKET','SOURCE','RECURSION','CONSENT','SALVATION','RECORD','MIRACLE'],
+ enState:['UNDEFINED','REVOKED','PENDING','NOT YET VALID','UNREACHABLE','DUPLICATED','NOT FOUND','RECURSIVE','UNVERIFIED','OUT OF ORDER','OVERFLOW','ALREADY PROCESSED','BEFORE ORIGIN','AFTER TERMINATION','NO OWNER','NULL','DEFERRED','MISMATCH','UNWRITTEN','QUARANTINED'],
+ unit:['回','件','体','層','周期','世代','系統','領域'],
+ rite:['安定祈願','封印之符','鎮魂之印','浄化祈祷','断絶除け','誤配除け','原本保全','再帰鎮静','因果整流','通信平癒','存在延長','復元成就','終末延期','照合成就','回線鎮護','忘却防止','祝福同期','認証祈願']
+};
+const lastPhrases=new Set(),phraseQueue=[];
+function freshPhrase(fn){
+ let s;for(let i=0;i<12;i++){s=fn();if(!lastPhrases.has(s))break}
+ if(!lastPhrases.has(s)){lastPhrases.add(s);phraseQueue.push(s)}
+ while(phraseQueue.length>512)lastPhrases.delete(phraseQueue.shift());
+ return s;
+}
+function languageContext(){
+ const n=pick(lex.abstract),m=pick(lex.modifier),other=pick(lex.abstract.filter(x=>x!==n));
+ return {n,other,qualified:m+n,person:pick(lex.person),authority:pick(lex.authority),dest:pick(lex.destination),time:pick(lex.time),op:pick(lex.operation),op2:pick(lex.operation),result:pick(lex.result),virtue:pick(lex.virtue),ideal:pick(lex.ideal),trigger:pick(lex.trigger),bless:pick(lex.blessing),benefit:pick(lex.benefit),denial:pick(lex.denial),artifact:pick(lex.artifact),fault:pick(lex.fault),num:rnd(2,999),unit:pick(lex.unit),rite:pick(lex.rite)};
+}
+const sentenceRules={
+ sign:[c=>c.n+'は'+c.result,c=>c.person+'の'+c.n+'は'+c.result,c=>c.virtue+'こそ'+c.ideal+'である',c=>c.n+'を'+c.virtue+'によって救え',c=>c.authority+'は'+c.n+'を忘れない',c=>c.n+'なくして'+c.ideal+'なし',c=>c.qualified+'を手放せ',c=>c.n+'の所有者は誰か',c=>c.ideal+'は'+c.dest+'にある',c=>c.person+'よ、'+c.n+'を申告せよ',c=>c.n+'は誰のためにあるのか',c=>c.virtue+'は'+c.n+'の代価である',c=>c.n+'を守るために'+c.other+'を手放せ',c=>c.authority+'に'+c.n+'を委ねよ',c=>c.n+'はまだ'+c.ideal+'ではない'],
+ ofuda:[c=>c.qualified+c.rite,c=>c.n+c.op+c.rite,c=>c.dest+c.rite,c=>c.n+'と'+c.other+'の'+c.rite,c=>c.authority+'御'+c.rite,c=>c.n+'の'+c.fault+'除け',c=>c.qualified+'之'+c.rite,c=>c.bless+c.op+'之符',c=>c.n+'再'+c.op+'祈願',c=>c.other+'保全・'+c.n+c.rite],
+ admin:[c=>c.qualified+'を'+c.op+'せよ',c=>c.n+'の'+c.op+'前に'+c.other+'を申告せよ',c=>c.n+'の無断'+c.op+'を禁ず',c=>c.person+'の'+c.n+'は'+c.result,c=>c.n+'を'+c.dest+'へ移送せよ',c=>c.authority+'による'+c.n+'の'+c.op+'を待て',c=>c.n+'の私的所有を禁止する',c=>c.n+'の'+c.op+'は'+c.virtue+'の証である',c=>c.n+'を保持する者は'+c.other+'を登録せよ',c=>c.trigger+'は'+c.n+'を再照合せよ',c=>c.n+'の'+c.op+'をもって'+c.other+'の承認とする',c=>c.n+'の'+c.op+'を'+c.num+'回以内に完了せよ'],
+ wide:[c=>c.dest+'への'+c.n+'の持込を禁ず',c=>c.n+'の'+c.op+'は指定区画で行え',c=>c.authority+'の'+c.artifact+'を待て',c=>c.n+'は当区域で'+c.op+'される',c=>c.n+'の受渡しには'+c.other+'の認証が必要です',c=>c.qualified+'の受信を一時停止',c=>c.dest+'行きの'+c.n+'は'+c.result,c=>c.trigger+'は指定端末へお越しください',c=>c.n+'の持ち帰りには許可が必要です'],
+ motto:[c=>c.virtue+'は'+c.ideal+'である',c=>c.ideal+'は'+c.n+'の'+c.op+'から始まる',c=>c.n+'を記録することは'+c.ideal+'である',c=>c.virtue+'なくして'+c.ideal+'なし',c=>c.n+'を忘れない者に'+c.ideal+'を',c=>c.n+'を持つ者は'+c.other+'を持たねばならない',c=>c.ideal+'のために'+c.n+'を'+c.op+'する',c=>c.virtue+'する者に'+c.bless+'を',c=>c.n+'もまた'+c.ideal+'の一部である'],
+ warning:[c=>c.trigger+'は'+c.dest+'へお問い合わせください',c=>c.n+'の'+c.op+'結果は予告なく変更されます',c=>c.qualified+'の再発行は保証されません',c=>c.n+'が'+c.result+'場合も責任を負いません',c=>c.n+'の'+c.op+'後は'+c.other+'の返却ができません',c=>c.authority+'の応答には個体差があります',c=>c.n+'の'+c.fault+'を検出した場合は再認証してください',c=>c.n+'の申請記録は'+c.dest+'に保管されます',c=>c.trigger+'も処理は継続されます',c=>c.n+'の'+c.op+'中は'+c.other+'を変更しないでください'],
+ anomaly:[c=>c.n+'は'+c.result+'が記録は存在しない',c=>c.authority+'は'+c.n+'の'+c.fault+'を検出した',c=>c.n+'の所有者は'+c.n+'である',c=>c.artifact+'が自身を'+c.op+'している',c=>c.n+'の停止命令が'+c.result,c=>c.person+'の原本は'+c.dest+'に存在しない',c=>c.n+'：存在／不在／未定義',c=>c.artifact+'を復元するための'+c.artifact+'が失われた',c=>c.n+'の承認は承認前に取り消された',c=>c.artifact+'の受信者は発信者として登録された',c=>c.n+'を消去した記録が'+c.result,c=>c.n+'の'+c.op+'により'+c.other+'が未定義になった'],
+ doom:[c=>c.time+'、'+c.n+'の配信は終了する',c=>c.authority+'は世界の'+c.op+'を拒否した',c=>c.n+'の最後の記録は'+c.dest+'へ送られた',c=>c.person+'の未来は'+c.result,c=>c.time+'に世界の署名が失効する',c=>c.n+'の原本が世界の終了を承認した',c=>c.artifact+'が最後の審判に先行した',c=>c.dest+'には次の世界が存在しない',c=>c.n+'を残して時刻は終了した',c=>c.time+'を最後に'+c.authority+'は沈黙する',c=>c.n+'の終了通知は終了後に発行される'],
+ misfortune:[c=>c.n+'を願うほど'+c.other+'が失われる',c=>c.person+'の'+c.bless+'は'+c.denial,c=>c.bless+'は'+c.dest+'へ誤配送された',c=>c.n+'の'+c.op+'によって幸運が失効した',c=>c.n+'の代価として'+c.other+'が保留された',c=>c.n+'の成就は原本の欠落により取り消された',c=>c.authority+'は'+c.bless+'を未発行と判定した',c=>c.n+'の願いは'+c.result,c=>c.bless+'の再申請は'+c.time+'まで保留される',c=>c.n+'を取り戻すための'+c.other+'が見つからない'],
+ prophecy:[c=>c.time+'、'+c.artifact+'が'+c.dest+'から届く',c=>c.time+'に'+c.n+'は'+c.result,c=>c.person+'が発する問いを'+c.authority+'は既に記録した',c=>c.artifact+'はその発行より'+c.num+'周期前に受信された',c=>c.n+'が観測されたとき'+c.other+'は観測者となる',c=>c.time+'、全端末は同じ'+c.artifact+'を受信する',c=>c.n+'の原本が'+c.dest+'から帰還する',c=>c.artifact+'を解読すると'+c.n+'が再定義される',c=>c.person+'は自分がまだ発していない'+c.artifact+'を受信する',c=>c.time+'に'+c.authority+'は自らの発行元を発見する',c=>c.n+'の'+c.op+'が過去の'+c.other+'を変える',c=>c.artifact+'は'+c.time+'より前には存在してはならない'],
+ fortune:[c=>c.bless+'は'+c.benefit,c=>c.person+'にも'+c.bless+'が配給された',c=>c.n+'を失う前に'+c.bless+'として返却された',c=>c.bless+'が'+c.dest+'から自動配信された',c=>c.person+'の'+c.bless+'が'+c.num+'倍に複製された',c=>c.authority+'は'+c.bless+'を偶然と認定した',c=>c.n+'の不具合は'+c.bless+'に変換された',c=>c.bless+'の受信によって新たな'+c.bless+'が発行された',c=>c.n+'の'+c.op+'が'+c.bless+'として承認された',c=>c.bless+'の原本が受信者を'+c.num+'体生成した',c=>c.time+'を待たずに'+c.bless+'が成就した'],
+ noise:[c=>c.artifact+'の'+c.fault+'を検出',c=>c.dest+'からの信号は'+c.result,c=>c.authority+'の搬送波に'+c.n+'の残響',c=>c.artifact+'は受信されたが送信元は存在しない',c=>c.n+'の受信帯域が未定義',c=>c.artifact+'と無信号を区別できない'],
+ hex:[c=>c.n+'の'+c.op+'領域：'+c.fault,c=>c.artifact+'の原本は'+c.dest+'に格納された',c=>c.authority+'のレジスタ値は未定義',c=>c.n+'のアドレスが'+c.result,c=>c.artifact+'の復号結果：0x'+hex(8),c=>c.n+'の'+c.op+'命令に署名がない'],
+ collapse:[c=>c.op.repeat(rnd(3,8)),c=>c.n+'は'+c.n+'でない'+c.n+'である',c=>c.artifact+'を'+c.op+'する'+c.artifact+'を'+c.op+'する',c=>c.n+'／'+c.fault+'／'+c.n+'／'+garble(),c=>c.artifact+'の前の'+c.artifact+'の次の'+c.artifact,c=>c.ideal+'済／'+c.ideal+'不能／'+c.ideal+'済',c=>garble()+'：'+c.n+'：'+garble()]
+};
+function sentence(type,c){
+ const rules=sentenceRules[type]||sentenceRules.anomaly;
+ return freshPhrase(()=>pick(rules)(c));
+}
+function newStatus(type,c){
+ const prefix={doom:'FINAL',fortune:'BLESSING',prophecy:'PROPHECY',misfortune:'FORTUNE',noise:'RF',hex:'RAW BUS',collapse:'DECODER',anomaly:'FAULT'}[type]||'PRN';
+ return prefix+' // '+pick(lex.enSubject)+' '+pick(lex.enState)+' / 0x'+hex(rnd(2,4));
+}
+function omenValue(label,values,type,c){
+ if(chance(.12))return pick(values);
+ const favorable=type==='fortune';
+ const mapping={
+ '発生時刻':()=>pick(lex.time),'時刻':()=>pick(lex.time),
+ '観測対象':()=>pick([c.qualified,c.person,c.authority,c.dest,c.artifact]),
+ '確度':()=>pick(['観測者依存','再計算中','未確定','観測後に確定',rnd(0,100)+'% / 未校正','0x'+hex(4)+' / 未定義']),
+ '伝達先':()=>pick([c.dest,c.person,c.authority]),'原典':()=>pick([c.artifact+'の原本不明',c.dest+'に保留',c.fault,c.result]),
+ '救済':()=>pick([c.denial,c.result,c.dest+'へ移送']),'世界':()=>pick([c.result,c.fault,c.op+'待機']),
+ '神託':()=>pick([c.fault,c.result,c.dest+'へ転送']),
+ '願望':()=>favorable?pick([c.benefit,c.dest+'で成就',c.n+'として承認']):pick([c.denial,c.n+'と競合',c.fault]),
+ '待人':()=>favorable?pick([c.person+'が到着',c.dest+'から帰還',c.num+'体が同時到着']):pick([c.person+'と照合不能',c.dest+'に滞留',c.denial]),
+ '失物':()=>favorable?pick([c.n+'として返還',c.dest+'から復元',c.num+'件の原本を発見']):pick([c.dest+'に残留',c.n+'と統合済',c.denial]),
+ '通信':()=>pick([c.fault,c.dest+'に転送',c.op+'待ち']),
+ '幸運':()=>pick([c.benefit,c.bless+'へ変換',c.num+'倍 / 未検証']),
+ '加護':()=>favorable?pick([c.benefit,c.dest+'にも有効',c.num+'周期延長']):pick([c.denial,c.fault,c.result])
+ };
+ return mapping[label]?mapping[label]():pick(values);
+}
+
+function makeTag(force=false){if(typeof force==="string")return ["doom","misfortune","prophecy","fortune"].includes(force)?omenTag(force):corruptTag(force);let mode=$('mode').value;if(mode==='mixed')mode=pick(['sign','sign','ofuda','ofuda','admin','wide']);const bad=force||chance(Number($('rate').value)/100);if(bad){const p=Math.random();if(p<.16)return corruptTag('noise');if(p<.32)return corruptTag('hex');if(p<.44)return corruptTag('collapse');if(p<.54)return omenTag('doom');if(p<.66)return omenTag('misfortune');if(p<.78)return omenTag('prophecy');if(p<.90)return omenTag('fortune')}const c=languageContext(),id=hex(8)+'-'+hex(4),agency=organization(bad?'raw':mode),anomaly=newStatus('anomaly',c),kind=pick(kinds),art=motif(id,kind),code=garble(),pal=bad?pick([palettes[2],palettes[0],palettes[1]]):mode==='sign'?pick([palettes[0],palettes[0],palettes[0],palettes[4]]):pick(palettes),main=sentence(bad?'anomaly':mode,c),sub=sentence(bad?'anomaly':'motto',c),warn=bad?anomaly:sentence('warning',c),aux=sentence('motto',c),vertical=(mode==='ofuda'&&main.length<=30)||(mode==='sign'&&main.length<=20&&chance(.24)),vsize=main.length>23?21:main.length>17?25:main.length>12?29:35,header=mode==='wide'?pick(D.place):agency,tag=document.createElement('article');
 tag.className='device new'+(mode==='wide'?' wide':'')+(bad?' anomaly':'');['--ink','--paper','--accent','--headline','--alert','--alertInk'].forEach((k,i)=>tag.style.setProperty(k,pal[i]));tag.style.setProperty('--vsize',vsize+'px');const ticker=`${bad?anomaly:'PUBLIC REVELATION NETWORK'} // ${aux} // ${id}　　`;const artHTML=`<div class="art">${art.svg}</div>`;const msg=`<div class="message${vertical?' vertical':''}">${vertical?`<span class="side">${bad?'異常受信':'祈祷認証'}</span>`:''}<h2 class="headline">${esc(main)}</h2><div class="sub">${esc(sub)}</div></div>`;
-tag.innerHTML=`<div class="bezel"><span>PRN / E-PAPER・09</span><span>${esc(id.slice(0,8))}</span><i class="led${bad?' pulse':''}"></i></div><div class="screen"><div class="band"><div class="micro">${labels[mode]} // ${esc(art.name)}</div><div class="issuer">${esc(header)}</div><span class="badge${bad?' pulse':''}">${bad?'⚠ 異常札 / UNVERIFIED':'認証済 / AUTHORIZED'}</span></div>${mode==='wide'?`<div class="wide-content">${artHTML}${msg}</div>`:artHTML+msg}<div class="decree">${esc(bad?pick(D.error):aux)}</div><div class="warning">${esc(warn)}</div><div class="code">${barcode(id+code)}<span class="garble">${esc(code)}</span><div class="serial"><span>SIG//${id}</span><span>${bad?'CRC: FAIL':'CRC: '+hex(4)}</span></div></div><div class="foot">${esc(agency)} // ${bad?'発行元不明':'再配布許可待ち'}<br>NOT BEFORE: ${bad?'▒▒▒▒':hex(4)+'.'+hex(2)}</div><div class="ticker" aria-hidden="true"><div class="ticker-inner"><span>${esc(ticker)}</span><span>${esc(ticker)}</span></div></div></div>`;
+tag.innerHTML=`<div class="bezel"><span>PRN / E-PAPER・09</span><span>${esc(id.slice(0,8))}</span><i class="led${bad?' pulse':''}"></i></div><div class="screen"><div class="band"><div class="micro">${labels[mode]} // ${esc(art.name)}</div><div class="issuer">${esc(header)}</div><span class="badge${bad?' pulse':''}">${bad?'⚠ 異常札 / UNVERIFIED':'認証済 / AUTHORIZED'}</span></div>${mode==='wide'?`<div class="wide-content">${artHTML}${msg}</div>`:artHTML+msg}<div class="decree">${esc(bad?sentence('anomaly',c):aux)}</div><div class="warning">${esc(warn)}</div><div class="code">${barcode(id+code)}<span class="garble">${esc(code)}</span><div class="serial"><span>SIG//${id}</span><span>${bad?'CRC: FAIL':'CRC: '+hex(4)}</span></div></div><div class="foot">${esc(agency)} // ${bad?'発行元不明':'再配布許可待ち'}<br>NOT BEFORE: ${bad?'▒▒▒▒':hex(4)+'.'+hex(2)}</div><div class="ticker" aria-hidden="true"><div class="ticker-inner"><span>${esc(ticker)}</span><span>${esc(ticker)}</span></div></div></div>`;
 $('gallery').append(tag);total++;if(bad)errors++;while($('gallery').children.length>48)$('gallery').firstElementChild.remove();$('count').textContent=total.toLocaleString();$('faults').textContent=errors.toLocaleString();return tag}
 
 function noiseArt(seed,style){
@@ -155,7 +241,7 @@ function corruptTag(type){
  collapse:{label:'構文崩壊 / SEMANTIC FAILURE',issuer:pick(['▒▒▒▒管理局','発行元：発行元','存在しない教区','0x'+hex(4)]),status:pick(['RECURSION OVERFLOW','NULL // NOT NULL','PRAYER STACK CORRUPTED','TEXT DECODER OFFLINE']),main:pick(['停止停止停止停止停止','応答応答応答応答','未発行／発行済／未発行','救済不能／救済済／救済不能',garble()])}
  }[type];
  if(!spec)throw Error('Unknown corrupted packet');
- const origin=organization('raw');
+ const c=languageContext(),origin=organization('raw');spec.main=sentence(type,c);spec.status=newStatus(type,c);
  const tag=document.createElement('article');tag.className='device new anomaly corrupted';
  ['--ink','--paper','--accent','--headline','--alert','--alertInk'].forEach((k,i)=>tag.style.setProperty(k,pal[i]));
  const panel=type==='hex'?'<div class="fault-panel"><div class="micro"><span>RAW BUS / '+hex(4)+'</span><span>ENDIAN: ??</span></div><pre class="hex-dump">'+dumpData(id)+'</pre><p class="fault-registers">PC=0x'+hex(8)+'<br>SP=0x'+hex(8)+'<br>SR=0x'+hex(4)+' / FLAGS='+hex(2)+'<br>CRC='+hex(8)+' // FAIL</p></div>':type==='noise'?'<div class="fault-panel"><div class="micro"><span>RF '+rnd(0,9999)+'.'+rnd(100,999)+'</span><span>LOCK: 0</span></div>'+noiseArt(id,pick(['tall','lost','field']))+'<p class="noise-caption">SNR: '+rnd(-45,-3)+' dB // BER: UNKNOWN<br>'+esc(garble())+'</p></div>':'<div class="fault-panel">'+noiseArt(id,'lost')+'<div class="collapse-text">'+esc(spec.main+' ▒ '+garble())+'</div></div>';
@@ -201,12 +287,12 @@ function omenArt(id,type){
  return '<svg viewBox="0 0 200 100" role="img" aria-label="'+({doom:'終末環',misfortune:'逆転神託紋',prophecy:'未来観測眼',fortune:'増殖福紋'}[type])+'" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 15V2H15M185 2H198V15M2 85V98H15M185 98H198V85"/>'+s+'</svg>';
 }
 function omenTag(type){
- const o=omenData[type],id=hex(8)+'-'+hex(4),code=garble(),warn=pick(o.warn),issuer=organization(type==='doom'?'sign':'omen'),main=pick(o.main),pal=type==='prophecy'?pick([['#0d1225','#dbe8f1','#9eb8ff','#d1e4ff','#29386a','#eef0ff'],['#180f21','#ece0f3','#c496f5','#f0c8ff','#4e255b','#fff0fd']]):type==='fortune'?pick([['#0c1a15','#ecf2d8','#84f0ba','#e6f68c','#295944','#eaffd7'],['#19180b','#f4edd4','#efdf72','#fff1ab','#685820','#fff5cb']]):type==='doom'?pick([['#160b0c','#f0ded0','#ff7254','#ffdd37','#8d2424','#fff1d2'],['#100d0b','#f1e6c8','#ffce4c','#ff654f','#681c16','#ffeac7']]):pick([['#14100f','#eee4ce','#e6b86a','#f2d06a','#7c293d','#fff2da'],['#160e1e','#ebdfd0','#d5a0ff','#ffe25a','#582648','#fff3e7']]);
+ const c=languageContext(),o=omenData[type],id=hex(8)+'-'+hex(4),code=garble(),warn=newStatus(type,c),issuer=organization(type==='doom'?'sign':'omen'),main=sentence(type,c),pal=type==='prophecy'?pick([['#0d1225','#dbe8f1','#9eb8ff','#d1e4ff','#29386a','#eef0ff'],['#180f21','#ece0f3','#c496f5','#f0c8ff','#4e255b','#fff0fd']]):type==='fortune'?pick([['#0c1a15','#ecf2d8','#84f0ba','#e6f68c','#295944','#eaffd7'],['#19180b','#f4edd4','#efdf72','#fff1ab','#685820','#fff5cb']]):type==='doom'?pick([['#160b0c','#f0ded0','#ff7254','#ffdd37','#8d2424','#fff1d2'],['#100d0b','#f1e6c8','#ffce4c','#ff654f','#681c16','#ffeac7']]):pick([['#14100f','#eee4ce','#e6b86a','#f2d06a','#7c293d','#fff2da'],['#160e1e','#ebdfd0','#d5a0ff','#ffe25a','#582648','#fff3e7']]);
  const tag=document.createElement('article');tag.className='device new anomaly omen '+type;
  ['--ink','--paper','--accent','--headline','--alert','--alertInk'].forEach((k,i)=>tag.style.setProperty(k,pal[i]));
- const rows=o.rows.map(([label,values])=>'<div class="omen-row"><b>'+esc(label)+'</b><span>'+esc(pick(values))+'</span></div>').join('');
+ const rows=o.rows.map(([label,values])=>'<div class="omen-row"><b>'+esc(label)+'</b><span>'+esc(omenValue(label,values,type,c))+'</span></div>').join('');
  const ticker=warn+' // '+id+' // '+garble()+'　　';
- tag.innerHTML='<div class="bezel"><span>PRN / ORACLE・09</span><span>'+id.slice(0,8)+'</span><i class="led pulse"></i></div><div class="screen"><div class="band"><div class="micro">'+esc(o.en)+' // RESTRICTED SIGNAL</div><div class="issuer">'+esc(issuer)+'</div><span class="badge pulse">'+esc(type==='fortune'?'幸運':o.head)+'札 / UNVERIFIED</span></div><div class="omen-heading">'+esc(o.head)+'</div><div class="art">'+omenArt(id,type)+'</div><div class="omen-body"><h2 class="omen-main">'+esc(main)+'</h2>'+rows+'</div><div class="warning">'+esc(warn)+'</div><div class="code">'+barcode(id+code)+'<span class="garble">'+esc(code)+'</span><div class="serial"><span>SIG//'+id+'</span><span>CRC: FAIL</span></div></div><div class="foot">'+esc(issuer)+' // NOT BEFORE: '+hex(4)+'<br>架空神託 / '+esc(garble())+'</div><div class="ticker" aria-hidden="true"><div class="ticker-inner"><span>'+esc(ticker)+'</span><span>'+esc(ticker)+'</span></div></div></div>';
+ tag.innerHTML='<div class="bezel"><span>PRN / ORACLE・09</span><span>'+id.slice(0,8)+'</span><i class="led pulse"></i></div><div class="screen"><div class="band"><div class="micro">'+esc(o.en)+' // RESTRICTED SIGNAL</div><div class="issuer">'+esc(issuer)+'</div><span class="badge pulse">'+esc(type==='fortune'?'幸運':o.head)+'札 / UNVERIFIED</span></div><div class="omen-heading">'+esc(o.head)+'</div><div class="art">'+omenArt(id,type)+'</div><div class="omen-body"><h2 class="omen-main">'+esc(main)+'</h2>'+rows+'</div><div class="warning">'+esc(warn)+'</div><div class="code">'+barcode(id+code)+'<span class="garble">'+esc(code)+'</span><div class="serial"><span>SIG//'+id+'</span><span>CRC: FAIL</span></div></div><div class="foot">'+esc(issuer)+' // NOT BEFORE: '+hex(4)+'<br>架空神託 / '+esc(sentence(type,c))+'<br>'+esc(garble())+'</div><div class="ticker" aria-hidden="true"><div class="ticker-inner"><span>'+esc(ticker)+'</span><span>'+esc(ticker)+'</span></div></div></div>';
  $('gallery').append(tag);total++;errors++;while($('gallery').children.length>48)$('gallery').firstElementChild.remove();$('count').textContent=total.toLocaleString();$('faults').textContent=errors.toLocaleString();return tag;
 }
 
