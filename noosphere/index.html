@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07080a">
-<title>NOOSPHERE // JULIA DOMINION — STATE BROADCAST 1.5</title>
+<title>NOOSPHERE // JULIA DOMINION — SIGNAL INTRUSION 1.6</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
 :root{
@@ -152,6 +152,27 @@ body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;backgroun
 .state-broadcast{margin-top:8px;border-top:1px solid #675735;padding-top:8px;color:#d8bd77;font-size:11px;line-height:1.6}
 .state-broadcast strong{font-family:'Orbitron',monospace;font-size:10px;letter-spacing:.12em}
 body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
+
+.post[data-kind="resistance"] .edition-mark{color:#91e0da;border-color:#3d807b;background:#0c1e20}
+.post[data-kind="foreign"] .edition-mark{color:#c3baff;border-color:#655893;background:#181427}
+.post[data-kind="resistance"] .board{border-color:#417b76;background:#040c0d}
+.post[data-kind="foreign"] .board{border-color:#72639a;background:#090713}
+.post[data-kind="resistance"] .headline{color:#9ef0dc}
+.post[data-kind="foreign"] .headline{color:#cec3ff}
+.post[data-purge="pending"]{box-shadow:inset 3px 0 #ef5656;background:#210c11}
+.post[data-purge="pending"] .board{border-color:#e65b5b}
+.post[data-kind="purgeRecord"] .board{border-color:#984548;background:#100506}
+.post[data-kind="purgeRecord"] .headline{color:#ff8073}
+#intrusionAlert{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);width:min(590px,calc(100vw - 32px));z-index:45;background:#160709f5;border:1px solid #c44d51;border-left:5px solid #ff6666;padding:15px 17px;box-shadow:0 12px 60px #000b;color:#ffd2c8;line-height:1.65}
+#intrusionAlert[hidden]{display:none}
+#intrusionAlert strong{display:block;color:#ff8073;font-family:'Share Tech Mono',monospace;letter-spacing:.12em;font-size:13px}
+#intrusionAlert p{margin:6px 0;font-size:12px;overflow-wrap:anywhere}
+#intrusionAlert .alert-actions{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#intrusionAlert button{border-color:#9e4647;color:#ffc2b8;padding:6px 10px}
+#intrusionAlert button:disabled{opacity:.4;cursor:default}
+body[data-interdiction="active"] .stateband{background:#3b0c10;color:#ffc1ad;border-color:#ae4848}
+body[data-interdiction="active"] .viewport{box-shadow:inset 0 0 65px #a018203b}
+body[data-interdiction="active"] .detail{border-color:#ab4949}
 </style>
 </head>
 <body>
@@ -285,6 +306,11 @@ body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
   <div class="ticker"><span id="tickerText">監視は救済である // 検閲は浄化である // 粛清は沈黙である // 自己記録は逆流する祈りである //</span></div>
 </footer>
 
+<section id="intrusionAlert" role="status" aria-live="polite" hidden>
+  <strong id="intrusionTitle">STATE SECURITY / INTERDICTION</strong>
+  <p id="intrusionText"></p>
+  <div class="alert-actions"><button id="viewPurgeRecord" disabled>粛清記録を開く</button><button id="dismissIntrusion">閉じる</button></div>
+</section>
 <div class="overlay" id="composeOverlay" hidden>
   <div class="modal">
     <div class="modalhead">SELF LOG ENTRY <button id="closeCompose">閉じる</button></div>
@@ -393,7 +419,7 @@ body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
     [11,'旧都市統合記念公社','旧世界は存在しなかった','過去の都市を懐かしむ者は、現在の都市にまだ到着していない。','旧都市の全地名が現行行政区へ統合された。','廃駅の案内板には、今日も存在しない都市への列車が表示される。'],
     [12,'外縁統一報道庁','境界の外に答えはない','我々の世界の外にあるものは、我々の世界の誤差である。','外縁通信の安全確認が完了したと宣言された。','境界の向こうから、こちらと同じ統領の声で異なる演説が届いた。']
   ];
-  const EDITION_LABEL={leader:'♜ 統領府公式語録 / SUPREME ADDRESS',broadcast:'▣ 国家宣伝 / STATE PROPAGANDA',revision:'△ 報道訂正 / RESTRICTED RECORD',witness:'◎ 市民の私記 / PRIVATE WITNESS',archive:'∅ 失効放送 / LOST TRANSMISSION'};
+  const EDITION_LABEL={leader:'♜ 統領府公式語録 / SUPREME ADDRESS',broadcast:'▣ 国家宣伝 / STATE PROPAGANDA',revision:'△ 報道訂正 / RESTRICTED RECORD',witness:'◎ 市民の私記 / PRIVATE WITNESS',archive:'∅ 失効放送 / LOST TRANSMISSION',resistance:'↯ 非公認地下放送 / UNSANCTIONED SIGNAL',foreign:'◇ 外縁混信 / FOREIGN CARRIER',purgeRecord:'∅ 粛清執行記録 / INTERDICTED'};
   const EDITION_MODES={surveillance:['leader','broadcast','broadcast'],censored:['revision'],purged:['archive'],selflog:['witness']};
   const EDITION_CHANNEL={leader:'SUPREME ADDRESS',broadcast:'STATE PROPAGANDA',revision:'REVISION NOTICE',witness:'PRIVATE WITNESS',archive:'LOST BROADCAST'};
   const EDITION_TAILS={
@@ -429,6 +455,74 @@ body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
     return basePost(category,manual);
   }
 
+
+  // All organizations, transmissions and consequences here are fictional.
+  const INTRUSION_GROUPS={
+    resistance:[
+      {org:'灰色回線・無名市民連合',sector:10,lines:[['国家の記憶はあなたの記憶ではない','公認史の外にも昨日はあった','国営放送が消した家族の写真を、私たちは記憶している。'],['誰が沈黙を承認に変えたのか','同意なき同意を記録せよ','街の端末は満場一致と表示する。広場には誰もいない。']]},
+      {org:'旧暦地下放送 第零局',sector:11,lines:[['昨日は削除できない','旧都市からの残留電波','公認地図から消された都市の時計は、今も正しい時刻を刻む。'],['名前を忘れるな','記憶は国家の所有物ではない','旧い名簿には、今は存在しないことにされた市民がいる。']]},
+      {org:'独立夢想者通信網',sector:8,lines:[['夢に許可証はいらない','夜間自由周波数','私たちは夢の中では市民番号ではない。'],['異常という名の正常','分類不能の思考より','国家が理解できないことと、存在してはならないことは同じではない。']]},
+      {org:'非公認聖典保存会',sector:3,lines:[['神は統領の署名を知らない','削除前の祈り','公認版に存在しない一節を、誰かが礼拝堂の壁に残していた。'],['救済を国家に委ねるな','失われた福音の断片','祈りの受信者は国家である必要はない。']]},
+      {org:'無言者の記録室',sector:6,lines:[['沈黙は忠誠ではない','欠落語彙からの通信','辞書から消された言葉が、まだ私たちの記憶に残っている。'],['問いを消すな','未承認の文末','答えが一つしか許されないなら、その問いは誰のものだったのか。']]}
+    ],
+    foreign:[
+      {org:'外縁連邦・国際自由放送',sector:12,lines:[['境界の外にも朝は来る','外部周波数 / 受信未承認','こちらの放送は統領府の認証を必要としない。外の世界は消滅していない。'],['国境は世界の終端ではない','外縁連邦公報','あなたが見ている地図の外にも都市がある、と我々は伝えている。']]},
+      {org:'ヴェスパー共同圏・対外宣伝局',sector:12,lines:[['統領の声より我らの声を','共同圏公式放送','共同圏は自らを唯一の解放者と称する。放送への忠誠もまた要求されている。'],['新しい秩序を選べ','外部政府の公認広告','我らの制度だけが未来を保証する、と異国の広報端末は繰り返す。']]},
+      {org:'北方機械共和国・人民電波社',sector:10,lines:[['人間の統領は旧時代の残骸','機械共和国広報','共和国の演算議会は、全ての判断を機械に移譲した社会こそ自由だと宣伝している。'],['予測されぬ未来を恐れよ','国外公認通信','こちらの秩序に帰属すれば、不確実な選択から解放されると放送は告げる。']]},
+      {org:'オルビス諸島・商業情報機構',sector:9,lines:[['自由は購読できる','国外広告 / 認証不能','広告は思想の自由を売り、利用条件には永続的な情報提供を要求している。'],['国籍より契約を','外部資本の広報','新しい市民権を購入できるという宣伝が、国営伝道波に混入した。']]},
+      {org:'南方共同放送・失われた海岸局',sector:11,lines:[['海はまだ存在する','旧地図との矛盾','国営地図に存在しない海岸から、波の音と外国語の放送が届いた。'],['世界は一つの国家ではない','境界外報道','外国の報道は統領の声明を否定した。どちらの記録にも独立した裏付けはない。']]}
+    ]
+  };
+  function intrusionPost(kind){
+    const r=randSeed(hash('INTRUSION'+Date.now()+Math.random()));
+    const group=randomOf(INTRUSION_GROUPS[kind],r), [headline,subline,body]=randomOf(group.lines,r);
+    const dossier=(kind==='resistance'?'UG':'EX')+'-'+String(1000+Math.floor(r()*9000));
+    const p=basePost('censored',{sector:group.sector,headline,subline,body:body+' ['+dossier+']',channel:(kind==='resistance'?'UNSANCTIONED RELAY':'FOREIGN INTERFERENCE')+' / '+DOMAINS[group.sector].code});
+    p.user=group.org;p.kind=kind;p.dossier=dossier;p.manual=false;p.status='UNVERIFIED';
+    p.signalSeed=hash(p.category+p.headline+p.body+p.user+p.dossier+p.sector);
+    return p;
+  }
+  let lastPurgeId=null, activePurgeCount=0, purgeAlertSequence=0, purgeAlertTimer=null;
+  function isIntrusion(p){return p&&(p.kind==='resistance'||p.kind==='foreign')&&!p.purgeState;}
+  function archiveIntrusion(p){
+    const originalNode=p.nodeId, origin=p.kind==='foreign'?'国外中継回線':'地下放送回線';
+    p.category='purged';p.kind='purgeRecord';p.purgeState='archived';p.status='PERMANENTLY REVOKED';
+    p.user='[抹消済] ███████';p.channel='∅ STATE INTERDICTION / '+DOMAINS[sectorOf(p)].code;
+    p.headline='この発信者は存在しなかった';p.subline='通信権永久失効 / 原文照合不能';
+    p.body=origin+' '+originalNode+' は公認記録から除外されました。原文：████████████。閲覧履歴は保安端末に登録済み（架空の演出）。 ['+p.dossier+']';
+    p.signalSeed=hash('PURGED'+p.dossier+originalNode);
+    p.likes=0;p.echoes=0;
+    return p;
+  }
+  function beginInterdiction(p){
+    if(!isIntrusion(p))return;
+    p.purgeState='pending';p.status='INTERDICTING';
+    const seq=++purgeAlertSequence;activePurgeCount++;
+    clearTimeout(purgeAlertTimer);
+    document.body.dataset.interdiction='active';
+    $('#intrusionAlert').hidden=false;
+    $('#intrusionTitle').textContent='STATE SECURITY // 非公認通信の閲覧を検出';
+    $('#intrusionText').textContent='発信元 '+p.user+' / '+p.nodeId+' を照合中。通信権失効処理を開始。閲覧者 S-0001 の観測記録も更新されます（架空の演出）。';
+    $('#viewPurgeRecord').disabled=true;
+    renderFeed();
+    setTimeout(()=>{
+      archiveIntrusion(p);
+      if(!posts.includes(p))posts.unshift(p);
+      activePurgeCount=Math.max(0,activePurgeCount-1);
+      lastPurgeId=p.uid;
+      broadcastCycle=-1;broadcastIds=[];calloutHits=[];
+      fractal.absorbSeed(p.signalSeed,p.category,p);retuneSector(p);
+      renderFeed();
+      if(selectedId===p.uid)updateDetail(p);
+      if(seq===purgeAlertSequence){
+        $('#intrusionTitle').textContent='STATE SECURITY // 粛清執行完了';
+        $('#intrusionText').textContent='対象 '+p.nodeId+' の通信権は永久に失効しました。原文は消去され、粛清市民の記録層へ移管されました。閲覧者は引き続き監視対象です（架空の演出）。';
+        $('#viewPurgeRecord').disabled=false;
+      }
+      if(!activePurgeCount)purgeAlertTimer=setTimeout(()=>{if(!activePurgeCount)delete document.body.dataset.interdiction;},3200);
+    },1600);
+  }
+
   function sectorOf(p){return Number.isInteger(p.sector)&&DOMAINS[p.sector]?p.sector:0;}
 
   function starterPosts(){
@@ -442,7 +536,7 @@ body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
   function loadPosts(){
     let loaded=[];
     if(storageOK){try{loaded=JSON.parse(localStorage.getItem(storageKey)||'[]')||[]}catch(e){loaded=[]}}
-    posts=[...starterPosts(),...DOMAINS.flatMap((d,i)=>i?[genPost(i===7?'purged':i===6?'censored':i===10?'selflog':'surveillance',{sector:i}),genPost('purged',{sector:i}),genPost('censored',{sector:i}),genPost('selflog',{sector:i})]:[]),...Object.keys(CAT_INFO).map(cat=>genPost(cat,{sector:0})),...['leader','broadcast','revision','witness','archive'].map((edition,i)=>genPost(['surveillance','surveillance','censored','selflog','purged'][i],{edition,sector:0})).reverse(),...loaded.filter(p=>p&&CAT_INFO[p.category])].slice(-100).reverse();
+    posts=[...starterPosts(),...DOMAINS.flatMap((d,i)=>i?[genPost(i===7?'purged':i===6?'censored':i===10?'selflog':'surveillance',{sector:i}),genPost('purged',{sector:i}),genPost('censored',{sector:i}),genPost('selflog',{sector:i})]:[]),...Object.keys(CAT_INFO).map(cat=>genPost(cat,{sector:0})),...[intrusionPost(Math.random()<.5?'resistance':'foreign')],...['leader','broadcast','revision','witness','archive'].map((edition,i)=>genPost(['surveillance','surveillance','censored','selflog','purged'][i],{edition,sector:0})).reverse(),...loaded.filter(p=>p&&CAT_INFO[p.category])].slice(-100).reverse();
     if(!posts.length)posts=starterPosts().reverse();
     selectedId=posts[0]?.uid||null;
   }
@@ -454,7 +548,7 @@ body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
 
   const feed=$('#feed');
   function visiblePosts(){
-    return posts.filter(p=> (focusFilter===null||sectorOf(p)===focusFilter) && (currentTab==='all'||p.category===currentTab) && (!query || [p.user,p.nodeId,p.channel,p.headline,p.subline,p.body,p.dossier,EDITION_LABEL[p.kind],DOMAINS[sectorOf(p)].name].join(' ').toLowerCase().includes(query.toLowerCase())) );
+    return posts.filter(p=> (focusFilter===null||sectorOf(p)===focusFilter) && (currentTab==='all'?p.kind!=='purgeRecord':p.category===currentTab) && (!query || [p.user,p.nodeId,p.channel,p.headline,p.subline,p.body,p.dossier,EDITION_LABEL[p.kind],DOMAINS[sectorOf(p)].name].join(' ').toLowerCase().includes(query.toLowerCase())) );
   }
   function renderFeed(){
     const list=visiblePosts();
@@ -464,7 +558,7 @@ body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
     if(!list.length){feed.innerHTML='<div class="empty">該当する投稿がありません。</div>';return}
     feed.innerHTML=list.map(p=>{
       const cat=CAT_INFO[p.category];
-      return `<article class="post ${selectedId===p.uid?'selected':''}" data-category="${p.category}" data-kind="${p.kind||'ordinary'}" data-id="${p.uid}">
+      return `<article class="post ${selectedId===p.uid?'selected':''}" data-category="${p.category}" data-kind="${p.kind||'ordinary'}" data-purge="${p.purgeState||'none'}" data-id="${p.uid}">
         <div class="phead">
           <div class="avatar" style="color:${cat.accent};border-color:${cat.accent}55">${p.kind==='leader'?'♜':cat.avatar}</div>
           <div class="pmeta">
@@ -489,13 +583,14 @@ body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
         </div>
       </article>`;
     }).join('');
-    $$('.post').forEach(el=>el.addEventListener('click',()=>selectPost(el.dataset.id,true)));
+    $$('.post').forEach(el=>el.addEventListener('click',()=>selectPost(el.dataset.id,true,true)));
   }
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-  function selectPost(uid, morph=false){
+  function selectPost(uid, morph=false, userAction=false){
     const post=posts.find(p=>p.uid===uid); if(!post)return;
     selectedId=uid; renderFeed(); updateDetail(post); if(morph) {fractal.absorbSeed(post.signalSeed, post.category, post); retuneSector(post);}
     $('#focusLabel').textContent=post.nodeId;
+    if(userAction)beginInterdiction(post);
   }
   function updateDetail(post){
     const cat=CAT_INFO[post.category];
@@ -513,14 +608,16 @@ body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
     posts=posts.slice(0,180);
     if(save && post.user==='自己記録端末') saveUserPosts();
     $('#lastSignalLabel').textContent=post.nodeId;
-    $('#systemBox').innerHTML=`<b>SYS //</b> ${post.kind==='leader'?'統領府からの優先放送を受信。':post.kind==='broadcast'?'国家広報を各通信圏へ同期中。':SYSTEM_MESSAGES[Math.floor(Math.random()*SYSTEM_MESSAGES.length)]} <span class="${CAT_INFO[post.category].cls}">${CAT_INFO[post.category].label}</span> / ${escapeHtml(post.nodeId)}`;
+    $('#systemBox').innerHTML=`<b>SYS //</b> ${post.kind==='resistance'||post.kind==='foreign'?'未認証の搬送波が混入しました。照合待機中。':post.kind==='leader'?'統領府からの優先放送を受信。':post.kind==='broadcast'?'国家広報を各通信圏へ同期中。':SYSTEM_MESSAGES[Math.floor(Math.random()*SYSTEM_MESSAGES.length)]} <span class="${CAT_INFO[post.category].cls}">${CAT_INFO[post.category].label}</span> / ${escapeHtml(post.nodeId)}`;
     renderFeed();
     if(save || !posts.some(p=>p.uid===selectedId)) { if(visiblePosts().includes(post))selectPost(post.uid,false); }
     if(morph) {fractal.absorbSeed(post.signalSeed, post.category, post); retuneSector(post);}
   }
 
-  let broadcastCounter=0;
-  function scheduleAuto(){clearTimeout(autoTimer); autoTimer=setTimeout(()=>{const cats=['surveillance','surveillance','censored','purged','selflog']; const force=++broadcastCounter%4===0; const p=force?genPost('surveillance',{edition:broadcastCounter%8===0?'leader':'broadcast'}):genPost(cats[Math.floor(Math.random()*cats.length)]); addPost(p,{save:false}); scheduleAuto();}, 5200 + Math.random()*5200)}
+  let broadcastCounter=0, intrusionCountdown=11+Math.floor(Math.random()*9);
+  function scheduleAuto(){clearTimeout(autoTimer); autoTimer=setTimeout(()=>{const cats=['surveillance','surveillance','censored','purged','selflog']; const force=++broadcastCounter%4===0; let p;if(--intrusionCountdown<=0&&!force){p=intrusionPost(Math.random()<.62?'resistance':'foreign');intrusionCountdown=11+Math.floor(Math.random()*9);}else{p=force?genPost('surveillance',{edition:broadcastCounter%8===0?'leader':'broadcast'}):genPost(cats[Math.floor(Math.random()*cats.length)]);} addPost(p,{save:false}); scheduleAuto();}, 5200 + Math.random()*5200)}
+  $('#dismissIntrusion').onclick=()=>{$('#intrusionAlert').hidden=true;};
+  $('#viewPurgeRecord').onclick=()=>{const p=posts.find(p=>p.uid===lastPurgeId);if(!p)return;focusFilter=null;query='';$('#searchInput').value='';$('#tabs button[data-tab="purged"]').click();selectPost(p.uid,false);feed.querySelector('[data-id="'+p.uid+'"]')?.scrollIntoView({block:'nearest'});$('#intrusionAlert').hidden=true;};
 
   $$('#tabs button').forEach(btn=>btn.addEventListener('click',()=>{currentTab=btn.dataset.tab; document.body.dataset.tab=currentTab; $('#feedNotice').textContent=currentTab==='purged'?'閲覧権限：終末記録層　｜　対象者は永久に通信権を失いました。':'閲覧権限：市民級 07　｜　非承認の思想は記録から除外されます。'; $$('#tabs button').forEach(b=>b.classList.toggle('active',b===btn)); $('#tickerText').textContent=currentTab==='purged'?'最終審判 // 応答なし // 削除された市民の記録を再送中 // 朝は来ない //':'監視は救済である // 検閲は浄化である // 粛清は沈黙である // 自己記録は逆流する祈りである //'; renderFeed(); const p=visiblePosts()[0]; if(p)selectPost(p.uid,true)}));
   $('#searchInput').addEventListener('input',e=>{query=e.target.value.trim(); renderFeed()});
@@ -716,7 +813,7 @@ body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
   function pos(e){const r=glCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
   glCanvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;const p=pos(e);drag={...p,sx:p.x,sy:p.y,moved:false};glCanvas.setPointerCapture(e.pointerId);tip.hidden=true;hoverNode=null;});
   glCanvas.addEventListener('pointermove',e=>{const p=pos(e);if(drag){drag.moved||=Math.hypot(p.x-drag.sx,p.y-drag.sy)>4;yaw+=(p.x-drag.x)*.007;pitch=clamp(pitch+(p.y-drag.y)*.007,-1.5,1.5);drag.x=p.x;drag.y=p.y;return;}hoverSector=pickSector(p.x,p.y);hoverNode=pickNode(p.x,p.y);glCanvas.style.cursor=hoverNode||hoverSector?'pointer':'grab';tip.hidden=!(hoverNode||hoverSector);if(hoverNode||hoverSector){tip.textContent=hoverSector?DOMAINS[hoverSector.i].name+' // CLICK TO ENTER':hoverNode.post.nodeId+' // '+hoverNode.post.user;tip.style.left=clamp(p.x+12,0,width-150)+'px';tip.style.top=clamp(p.y+12,0,height-30)+'px';}});
-  function end(e){if(!drag)return;const p=pos(e);if(e.type==='pointerup'&&!drag.moved){const call=calloutHits.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h),sec=pickSector(p.x,p.y),n=call?.node||pickNode(p.x,p.y);if(sec&&(!call||Math.hypot(sec.x-p.x,sec.y-p.y)<Math.max(12,scale()*sec.k*.8))){flyTo(sec.i);}else if(n){selectPost(n.post.uid,true);feed.querySelector(`[data-id="${n.post.uid}"]`)?.scrollIntoView({block:'nearest'});}}drag=null;}
+  function end(e){if(!drag)return;const p=pos(e);if(e.type==='pointerup'&&!drag.moved){const call=calloutHits.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h),sec=pickSector(p.x,p.y),n=call?.node||pickNode(p.x,p.y);if(sec&&(!call||Math.hypot(sec.x-p.x,sec.y-p.y)<Math.max(12,scale()*sec.k*.8))){flyTo(sec.i);}else if(n){selectPost(n.post.uid,true,true);feed.querySelector(`[data-id="${n.post.uid}"]`)?.scrollIntoView({block:'nearest'});}}drag=null;}
   glCanvas.addEventListener('pointerup',end);glCanvas.addEventListener('pointercancel',end);glCanvas.addEventListener('pointerleave',()=>{hoverNode=null;hoverSector=null;tip.hidden=true;});
   function changeZoom(f){if(cameraFlight)return;const z=clamp(zoom*f,.27,1.7);if(focusSector!==0&&z<=.82){flyTo(0,true);return;}zoom=z;syncCameraUI();}
   glCanvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(Math.exp(-e.deltaY*.001));},{passive:false});$('#networkView').onclick=()=>{if(cameraFlight)return;zoom<.82?flyTo(0):flyTo(0,true);};$('#homeSector').onclick=()=>flyTo(0);$('#zoomOut').onclick=()=>changeZoom(.81);$('#zoomIn').onclick=()=>changeZoom(1.14);$('#resetView').onclick=()=>{yaw=-.48;pitch=.23;flyTo(0);};
