@@ -90,6 +90,18 @@ body::before{z-index:-2;opacity:.48}
 .no-motion .ambient-noise,.no-motion .ambient-scan{animation:none!important}
 #gpu-status{color:#91c6bd;font-size:10px;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){.crest-stage .crest-gl{display:none!important}.crest-stage .crest-svg{opacity:1!important;transition:none}.ambient-noise,.ambient-scan{animation:none!important}}
+
+/* GPU signal overlays: the original text and identifier are never replaced. */
+.barcode-stage,.signal-text{position:relative;isolation:isolate}
+.barcode-stage{width:100%;min-width:0}
+.signal-gl{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;max-width:100%;max-height:100%;writing-mode:horizontal-tb}
+.signal-active>.signal-gl{display:block}
+.signal-text.signal-active{text-shadow:0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.barcode-stage.signal-active{box-shadow:0 0 8px color-mix(in srgb,var(--accent) 26%,transparent)}
+.no-motion .signal-gl{display:none!important}
+.no-motion .signal-text{ text-shadow:none!important}
+.no-motion .barcode-stage{box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){.signal-gl{display:none!important}.signal-text{text-shadow:none!important}.barcode-stage{box-shadow:none!important}}
 </style>
 </head>
 <body>
@@ -140,7 +152,7 @@ const labels={sign:'終末告知 / FINAL NOTICE',ofuda:'電子祭祀 / DIGITAL T
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rng(seed){let h=2166136261;for(const c of seed){h=Math.imul(h^c.codePointAt(0),16777619)}return ()=>{h=(h+0x6D2B79F5)|0;let t=Math.imul(h^h>>>15,1|h);t^=t+Math.imul(t^t>>>7,61|t);return ((t^t>>>14)>>>0)/4294967296}}
 function garble(){const alphabet='01AF9ΞΛΩЖ∆╬╫┤┼░▒▓▚▞▌▐ｦﾈﾇﾒ祓祝';return Array.from({length:rnd(5,8)},()=>Array.from({length:rnd(2,6)},()=>pick(alphabet)).join('')).join(pick(['//','·','::','_','-']))}
-function barcode(seed){const r=rng(seed);let a='';for(let x=5;x<295;){const w=1+Math.floor(r()*5),y=3+Math.floor(r()*11),h=24+Math.floor(r()*24);if(r()>.12)a+=`<rect x="${x}" y="${y}" width="${Math.min(w,295-x)}" height="${h}" fill="${r()>.9?'var(--alert)':'currentColor'}"/>`;if(r()>.5)a+=`<rect x="${x}" y="${48+Math.floor(r()*7)}" width="${Math.min(w,295-x)}" height="3"/>`;x+=w+1+Math.floor(r()*3)}for(let i=0;i<12;i++)a+=`<rect x="${8+Math.floor(r()*275)}" y="${15+Math.floor(r()*23)}" width="${2+Math.floor(r()*10)}" height="${1+Math.floor(r()*4)}" fill="var(--paper)"/>`;return `<svg viewBox="0 0 300 60" role="img" aria-label="装飾用の架空識別バーコード" fill="currentColor"><path d="M2 2v56M298 2v56" stroke="currentColor" stroke-width="2"/>${a}</svg>`}
+function barcode(seed){const r=rng(seed);let a='';for(let x=5;x<295;){const w=1+Math.floor(r()*5),y=3+Math.floor(r()*11),h=24+Math.floor(r()*24);if(r()>.12)a+=`<rect x="${x}" y="${y}" width="${Math.min(w,295-x)}" height="${h}" fill="${r()>.9?'var(--alert)':'currentColor'}"/>`;if(r()>.5)a+=`<rect x="${x}" y="${48+Math.floor(r()*7)}" width="${Math.min(w,295-x)}" height="3"/>`;x+=w+1+Math.floor(r()*3)}for(let i=0;i<12;i++)a+=`<rect x="${8+Math.floor(r()*275)}" y="${15+Math.floor(r()*23)}" width="${2+Math.floor(r()*10)}" height="${1+Math.floor(r()*4)}" fill="var(--paper)"/>`;return `<div class="barcode-stage"><svg viewBox="0 0 300 60" role="img" aria-label="装飾用の架空識別バーコード" fill="currentColor"><path d="M2 2v56M298 2v56" stroke="currentColor" stroke-width="2"/>${a}</svg></div>`}
 function motif(seed,kind){const r=rng(seed),n=5+Math.floor(r()*10),f=v=>v.toFixed(1),P=(cx,cy,rad,t)=>[f(cx+rad*Math.cos(t)),f(cy+rad*Math.sin(t))].join(',');let s='',name='';const circle=(x,y,rad)=>`<circle cx="${x}" cy="${y}" r="${rad}"/>`;const line=(x,y,X,Y)=>`<path d="M${x} ${y}L${X} ${Y}"/>`;const poly=(cx,cy,rad,count,shift=0,step=1)=>`<polygon points="${Array.from({length:count},(_,i)=>P(cx,cy,rad,i*2*Math.PI*step/count+shift)).join(' ')}"/>`;const types=['mandala','eye','circuit','wave','glyph','orbit','labyrinth','impossible'];switch(kind){
 case 'mandala':name='回路曼荼羅';for(let j=0;j<3;j++)s+=circle(100,50,16+j*12)+poly(100,50,18+j*11,n,j*.17);for(let i=0;i<n;i++){let t=i*2*Math.PI/n;s+=`<path d="M${P(100,50,15,t)}L${P(100,50,43,t+.24)}L${P(100,50,44,t)}Z"/>`};break;
 case 'eye':name='観測眼';s='<path d="M25 50Q100 -12 175 50Q100 112 25 50Z"/><path d="M37 50Q100 3 163 50Q100 97 37 50Z"/>'+circle(100,50,24)+circle(100,50,11)+'<circle cx="100" cy="50" r="5" fill="currentColor"/>';for(let i=0;i<12;i++){let t=i*Math.PI/6;s+=`<path d="M${P(100,50,29,t)}L${P(100,50,42,t)}"/>`};break;
@@ -484,58 +496,205 @@ void main(){
  gl_FragColor=vec4(col*intensity,1.0);
 }
 `.replace('*smoothstep(1.35,0.15+1.0,length(vec2(0.0,0.0)))','');
+
+/* Actual glyph and barcode mask sampling. Transparent RGB ghosts leave DOM readable. */
+const signalFragment=`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform sampler2D u_mask;
+uniform vec4 u_seed;
+uniform vec2 u_size;
+uniform float u_time;
+uniform float u_kind;
+uniform vec3 u_color;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+u_seed.x*29.0)*437.13);}
+float mask(vec2 p){
+ if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0)return 0.0;
+ return texture2D(u_mask,p).a;
+}
+void main(){
+ vec2 p=v_uv;
+ float time=u_time*(0.65+u_seed.z*0.55)+u_seed.y*21.0;
+ float band=floor(p.y*(12.0+floor(u_seed.x*18.0)));
+ float phase=floor(time*1.25);
+ float noise=hash(vec2(band,phase));
+ float isBar=step(0.5,u_kind);
+ float isFault=step(1.5,u_kind);
+ float pulse=0.5+0.5*sin(time*2.1+u_seed.w*6.28);
+ float gate=smoothstep(0.84,0.99,noise)*(0.25+0.75*pow(pulse,3.0));
+ float shift=(noise-0.5)*(2.5+isBar*6.0+isFault*5.0)*gate/max(u_size.x,1.0);
+ float dx=(1.3+isFault*1.5+isBar*0.9)/max(u_size.x,1.0);
+ float dy=1.0/max(u_size.y,1.0);
+ float original=mask(p);
+ float cyan=mask(p+vec2(dx+shift,dy*0.35));
+ float red=mask(p-vec2(dx-shift,dy*0.25));
+ float trail=mask(p+vec2(shift*2.0+dx*2.1,0.0));
+ float edge=1.0-original;
+ float scanPos=fract(time*0.14+u_seed.w);
+ float scan=exp(-abs(p.y-scanPos)*(isBar>0.5?38.0:58.0));
+ float fine=0.5+0.5*cos(p.y*u_size.y*3.14159);
+ float sparkle=step(0.985,hash(floor(p*u_size)+vec2(phase,0.0)))*gate;
+ float aC=cyan*edge*(0.32+0.26*pulse);
+ float aR=red*edge*(0.28+isFault*0.12);
+ float aT=trail*edge*gate*0.32;
+ float aS=scan*(original*0.34+isBar*0.15);
+ float aG=(0.065*gate*scan+sparkle*0.13)*fine;
+ float sum=aC+aR+aT+aS+aG;
+ vec3 c=(vec3(0.12,0.94,1.0)*aC+vec3(1.0,0.17,0.59)*aR+u_color*aT+mix(u_color,vec3(0.8,1.0,0.97),0.4)*aS+vec3(0.52,0.88,0.78)*aG)/max(sum,0.001);
+ gl_FragColor=vec4(c,min(sum,0.68));
+}
+`;
+
+
 const crestGPU=(()=>{
- const W=320,H=168,MAX_VISIBLE=12,FRAME_MS=1000/18;
- let gl=null,program=null,canvas=null,buffer=null,uniform=null,ready=false,lastFrame=-1000,startTime=null,active=new Set(),cache=new WeakMap(),contextLost=false;
- function status(s){const el=$('gpu-status');if(el)el.textContent=s}
- function releaseActive(){for(const el of active)el.classList.remove('gl-active');active.clear()}
- function compile(type,src){const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const msg=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw Error(msg||'shader compile failed')}return shader}
+ const W=320,H=168,MAX_CRESTS=8,MAX_SIGNALS=8,FRAME_MS=1000/15;
+ let gl=null,canvas=null,buffer=null,crestProgram=null,signalProgram=null,tex=null,ready=false,lastFrame=-1000,startTime=null,contextLost=false;
+ let active=new Set(),cache=new WeakMap(),lastStatus='';
+ function status(s){if(lastStatus===s)return;lastStatus=s;const el=$('gpu-status');if(el)el.textContent=s}
+ function deactivate(el){el.classList.remove('gl-active','signal-active')}
+ function releaseActive(){for(const el of active)deactivate(el);active.clear()}
+ function compile(type,src){
+  const shader=gl.createShader(type);if(!shader)throw Error('shader allocation');
+  gl.shaderSource(shader,src);gl.compileShader(shader);
+  if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const msg=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw Error(msg||'shader compile failed')}
+  return shader;
+ }
+ function build(src,names){
+  let vs=null,fs=null,p=null;
+  try{
+   vs=compile(gl.VERTEX_SHADER,crestVertex);fs=compile(gl.FRAGMENT_SHADER,src);p=gl.createProgram();gl.attachShader(p,vs);gl.attachShader(p,fs);gl.linkProgram(p);
+   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p)||'program link failed');
+   const u={};for(const name of names)u[name]=gl.getUniformLocation(p,'u_'+name);
+   return {p,loc:gl.getAttribLocation(p,'a_position'),u};
+  }catch(err){if(p)gl.deleteProgram(p);throw err}
+  finally{if(vs)gl.deleteShader(vs);if(fs)gl.deleteShader(fs)}
+ }
+ function use(p){
+  gl.useProgram(p.p);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(p.loc);gl.vertexAttribPointer(p.loc,2,gl.FLOAT,false,0,0);
+ }
  function setup(){
-  ready=false;
-  let vs=null,fs=null;
+  ready=false;signalProgram=null;crestProgram=null;cache=new WeakMap();
   try{
    if(!canvas){
     canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
     canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;ready=false;releaseActive();status('SVG / CONTEXT LOST')});
     canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;setup()});
    }
-   gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
+   gl=canvas.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
    if(!gl){status('SVG / NO WEBGL');return}
-   vs=compile(gl.VERTEX_SHADER,crestVertex);fs=compile(gl.FRAGMENT_SHADER,crestFragment);program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
-   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program)||'program link failed');
    buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-   gl.useProgram(program);const loc=gl.getAttribLocation(program,'a_position');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
-   uniform={seed:gl.getUniformLocation(program,'u_seed'),color:gl.getUniformLocation(program,'u_color'),time:gl.getUniformLocation(program,'u_time'),kind:gl.getUniformLocation(program,'u_kind')};
-   gl.viewport(0,0,W,H);ready=true;status('WEBGL / READY');
-  }catch(err){ready=false;releaseActive();status('SVG / FALLBACK');console.warn('PRN WebGL:',err)}
-  finally{if(gl&&vs)gl.deleteShader(vs);if(gl&&fs)gl.deleteShader(fs)}
+   crestProgram=build(crestFragment,['seed','color','time','kind']);
+   try{
+    signalProgram=build(signalFragment,['mask','seed','size','time','kind','color']);
+    tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+   }catch(err){signalProgram=null;console.warn('PRN signal shader:',err)}
+   gl.viewport(0,0,W,H);gl.disable(gl.BLEND);ready=true;status(signalProgram?'WEBGL / READY':'WEBGL / CREST ONLY');
+  }catch(err){releaseActive();status('SVG / FALLBACK');console.warn('PRN WebGL:',err)}
  }
- function info(stage){
+ function colorOf(value){const m=(value||'').match(/[\d.]+/g)||[];return m.length>=3?m.slice(0,3).map(x=>Math.min(255,Number(x))/255):[0.35,0.95,0.85]}
+ function seedOf(stage){
+  const source=stage.classList.contains('crest-stage')?stage:stage.closest('.device')?.querySelector('.crest-stage');
+  const seed=(source?.dataset.seed||'').split(',').map(x=>Number(x)/65536);
+  return seed.length===4&&seed.every(Number.isFinite)?seed:[0.21,0.45,0.78,0.12];
+ }
+ function crestInfo(stage){
   let d=cache.get(stage);if(d)return d;
   const dst=stage.querySelector('canvas.crest-gl'),ctx=dst&&dst.getContext('2d',{alpha:false});if(!ctx)return null;
-  const seed=stage.dataset.seed.split(',').map(x=>Number(x)/65536);
-  if(seed.length!==4||seed.some(x=>!Number.isFinite(x)))return null;
-  const rgb=getComputedStyle(stage).color.match(/[\d.]+/g)||[];
-  const color=rgb.length>=3?rgb.slice(0,3).map(x=>Math.min(255,Number(x))/255):[0.35,0.95,0.85];
-  const kind=crestFamilies.indexOf(stage.dataset.family);
-  d={ctx,seed,color,kind:Math.max(0,kind)};cache.set(stage,d);return d;
+  d={ctx,seed:seedOf(stage),color:colorOf(getComputedStyle(stage).color),kind:Math.max(0,crestFamilies.indexOf(stage.dataset.family))};cache.set(stage,d);return d;
+ }
+ function rasterBarcode(stage,ctx){
+  const svg=stage.querySelector('svg');if(!svg)return false;
+  ctx.setTransform(W/300,0,0,H/60,0,0);ctx.fillStyle='#fff';
+  ctx.fillRect(1,2,2,56);ctx.fillRect(297,2,2,56);
+  for(const rect of svg.querySelectorAll('rect')){
+   ctx.globalCompositeOperation=rect.getAttribute('fill')==='var(--paper)'?'destination-out':'source-over';
+   ctx.fillRect(...['x','y','width','height'].map(k=>Number(rect.getAttribute(k)||0)));
+  }
+  ctx.globalCompositeOperation='source-over';return true;
+ }
+ function rasterText(stage,ctx,bounds){
+  const style=getComputedStyle(stage),fontSize=parseFloat(style.fontSize)||14;
+  ctx.setTransform(W/bounds.width,0,0,H/bounds.height,0,0);
+  ctx.font=(style.fontStyle||'normal')+' '+(style.fontWeight||'400')+' '+fontSize+'px '+(style.fontFamily||'sans-serif');
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+  const walker=document.createTreeWalker(stage,NodeFilter.SHOW_TEXT),range=document.createRange();
+  let node,count=0;
+  while((node=walker.nextNode())&&count<280){
+   let offset=0;
+   for(const char of node.textContent){
+    const end=offset+char.length;if(count++>=280)break;
+    if(char.trim()){
+     range.setStart(node,offset);range.setEnd(node,end);
+     const box=range.getBoundingClientRect();
+     if(box.width>0&&box.height>0){
+      const x=(box.left+box.right)/2-bounds.left,y=(box.top+box.bottom)/2-bounds.top;
+      ctx.fillText(char,x,y);
+     }
+    }
+    offset=end;
+   }
+  }
+  return count>0;
+ }
+ function signalInfo(stage,rect){
+  let d=cache.get(stage);
+  const isBar=stage.classList.contains('barcode-stage'),w=Math.round(rect.width),h=Math.round(rect.height);
+  if(w<4||h<4)return null;
+  if(d&&d.w===w&&d.h===h)return d;
+  let dst=stage.querySelector(':scope > canvas.signal-gl');
+  if(!dst){dst=document.createElement('canvas');dst.className='signal-gl';dst.width=W;dst.height=H;dst.setAttribute('aria-hidden','true');stage.classList.add(isBar?'signal-barcode':'signal-text');stage.appendChild(dst)}
+  const ctx=dst.getContext('2d',{alpha:true});if(!ctx)return null;
+  const mask=document.createElement('canvas');mask.width=W;mask.height=H;
+  const m=mask.getContext('2d',{alpha:true});if(!m)return null;
+  const ok=isBar?rasterBarcode(stage,m):rasterText(stage,m,rect);if(!ok)return null;
+  const seed=seedOf(stage),fault=!!stage.closest('.anomaly');
+  d={ctx,mask,w,h,seed,color:colorOf(getComputedStyle(stage).getPropertyValue('--accent')||getComputedStyle(stage).color),kind:isBar?1:fault?2:0,isBar};cache.set(stage,d);return d;
+ }
+ function visible(selector,limit,top){
+  return Array.from(document.querySelectorAll(selector)).map(stage=>({stage,rect:stage.getBoundingClientRect()})).filter(({rect})=>rect.width>0&&rect.height>0&&rect.bottom>top&&rect.top<window.innerHeight&&rect.right>0&&rect.left<window.innerWidth).sort((a,b)=>Math.abs((a.rect.top+a.rect.bottom)/2-window.innerHeight/2)-Math.abs((b.rect.top+b.rect.bottom)/2-window.innerHeight/2)).slice(0,limit);
+ }
+ function renderCrest(panel,t){
+  const stage=panel.stage,d=crestInfo(stage);if(!d)return false;
+  const u=crestProgram.u;gl.uniform4fv(u.seed,d.seed);gl.uniform3fv(u.color,d.color);gl.uniform1f(u.kind,d.kind);gl.uniform1f(u.time,t);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);d.ctx.drawImage(canvas,0,0,W,H);stage.classList.add('gl-active');return true;
+ }
+ function renderSignal(panel,t){
+  const stage=panel.stage,d=signalInfo(stage,panel.rect);if(!d)return false;
+  const u=signalProgram.u;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,d.mask);
+  gl.uniform1i(u.mask,0);gl.uniform4fv(u.seed,d.seed);gl.uniform3fv(u.color,d.color);gl.uniform2f(u.size,W,H);gl.uniform1f(u.kind,d.kind);gl.uniform1f(u.time,t);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);d.ctx.clearRect(0,0,W,H);d.ctx.drawImage(canvas,0,0,W,H);stage.classList.add('signal-active');return true;
  }
  function frame(now){
   if(!ready||contextLost)return;
   if(!motion||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){if(active.size)releaseActive();status('WEBGL / PAUSED');return}
   if(now-lastFrame<FRAME_MS)return;lastFrame=now;if(startTime===null)startTime=now;
-  const top=Math.max(0,document.querySelector('.toolbar')?.getBoundingClientRect().bottom||0);
-  const panels=Array.from(document.querySelectorAll('.crest-stage')).map(stage=>({stage,rect:stage.getBoundingClientRect()})).filter(({rect})=>rect.width>0&&rect.height>0&&rect.bottom>top&&rect.top<window.innerHeight&&rect.right>0&&rect.left<window.innerWidth).sort((a,b)=>Math.abs((a.rect.top+a.rect.bottom)/2-window.innerHeight/2)-Math.abs((b.rect.top+b.rect.bottom)/2-window.innerHeight/2)).slice(0,MAX_VISIBLE);
-  const next=new Set();
+  const top=Math.max(0,document.querySelector('.toolbar')?.getBoundingClientRect().bottom||0),t=((now-startTime)/1000)%3600,next=new Set();
+  let nc=0,ns=0;
   try{
-   for(const {stage} of panels){
-    const d=info(stage);if(!d)continue;
-    gl.uniform4fv(uniform.seed,d.seed);gl.uniform3fv(uniform.color,d.color);gl.uniform1f(uniform.kind,d.kind);gl.uniform1f(uniform.time,((now-startTime)/1000)%3600);
-    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-    d.ctx.drawImage(canvas,0,0,W,H);stage.classList.add('gl-active');next.add(stage);
+   use(crestProgram);
+   for(const panel of visible('.crest-stage',MAX_CRESTS,top))if(renderCrest(panel,t)){next.add(panel.stage);nc++}
+   if(signalProgram){
+    use(signalProgram);
+    const bars=visible('.barcode-stage',4,top);
+    const text=visible('.headline,.omen-main,.decree,.garble,.warning,.collapse-text,.omen-heading',MAX_SIGNALS-bars.length,top);
+    const signals=[...bars,...text];
+    // Fill unused text capacity with additional visible barcodes if needed.
+    if(signals.length<MAX_SIGNALS){for(const p of visible('.barcode-stage',MAX_SIGNALS,top)){if(!signals.some(x=>x.stage===p.stage)&&signals.length<MAX_SIGNALS)signals.push(p)}}
+    for(const panel of signals){
+     try{if(renderSignal(panel,t)){next.add(panel.stage);ns++}}catch(err){deactivate(panel.stage);cache.delete(panel.stage);console.warn('PRN signal overlay:',err)}
+    }
    }
-   for(const stage of active)if(!next.has(stage))stage.classList.remove('gl-active');active=next;status('WEBGL / '+active.size+' ACTIVE');
-  }catch(err){for(const stage of next)stage.classList.remove('gl-active');ready=false;releaseActive();status('SVG / FALLBACK');console.warn('PRN WebGL frame:',err)}
+   for(const stage of active)if(!next.has(stage))deactivate(stage);
+   active=next;status('WEBGL / '+nc+' CREST · '+ns+' FX'+(signalProgram?'':' / SVG TEXT'));
+  }catch(err){for(const stage of next)deactivate(stage);ready=false;releaseActive();status('SVG / FALLBACK');console.warn('PRN WebGL frame:',err)}
  }
  return {setup,frame,releaseActive};
 })();
@@ -544,7 +703,7 @@ function batch(n){for(let i=0;i<n;i++)makeTag()}
 function toggleButton(id,on,label){const b=$(id);b.setAttribute('aria-pressed',String(on));b.textContent=label+' '+(on?'ON':'OFF')}
 function start(){clearInterval(timer);timer=null;if(auto)timer=setInterval(()=>makeTag(),Number($('interval').value)*1000)}
 function tick(t){if(scrolling&&last&&!$('advanced').open&&!document.querySelector('.toolbar:focus-within')&&!document.querySelector('.toolbar:hover')){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)window.scrollBy(0,dy);else if(!auto)window.scrollTo(0,0)}}else carry=0;last=t;crestGPU.frame(t);requestAnimationFrame(tick)}
-$('one').onclick=()=>makeTag();$('batch').onclick=()=>batch(8);$('special').onclick=()=>{const type=$('special-type').value;makeTag(type==='random'?true:type)};$('auto').onclick=()=>{auto=!auto;toggleButton('auto',auto,'自動受信');start()};$('scroll').onclick=()=>{scrolling=!scrolling;toggleButton('scroll',scrolling,'スクロール')};$('motion').onclick=()=>{motion=!motion;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出')};$('clear').onclick=()=>{$('gallery').replaceChildren();total=errors=0;$('count').textContent=$('faults').textContent='0'};$('interval').oninput=()=>{$('seconds').textContent=$('interval').value+'秒';start()};$('rate').oninput=()=>{$('percent').textContent=$('rate').value+'%'};
+$('one').onclick=()=>makeTag();$('batch').onclick=()=>batch(8);$('special').onclick=()=>{const type=$('special-type').value;makeTag(type==='random'?true:type)};$('auto').onclick=()=>{auto=!auto;toggleButton('auto',auto,'自動受信');start()};$('scroll').onclick=()=>{scrolling=!scrolling;toggleButton('scroll',scrolling,'スクロール')};$('motion').onclick=()=>{motion=!motion;if(!motion)crestGPU.releaseActive();document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出')};$('clear').onclick=()=>{crestGPU.releaseActive();$('gallery').replaceChildren();total=errors=0;$('count').textContent=$('faults').textContent='0'};$('interval').oninput=()=>{$('seconds').textContent=$('interval').value+'秒';start()};$('rate').oninput=()=>{$('percent').textContent=$('rate').value+'%'};
 if(motion)scrolling=true;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出');toggleButton('scroll',scrolling,'スクロール');batch(12);start();crestGPU.setup();requestAnimationFrame(tick);
 </script>
 </body></html>
