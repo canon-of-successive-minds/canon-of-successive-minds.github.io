@@ -104,13 +104,16 @@ body::before{z-index:-2;opacity:.48}
 @media(prefers-reduced-motion:reduce){.signal-gl{display:none!important}.signal-text{text-shadow:none!important}.barcode-stage{box-shadow:none!important}}
 
 /* Seed-driven interference field, layered behind the paper terminals. */
-.bg-gl{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2;opacity:.92}
+.bg-gl{display:none;position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-2;opacity:.82;image-rendering:pixelated}
 .bg-gl.bg-active{display:block}
 body::before{z-index:-3}
 .ambient-noise,.ambient-scan{z-index:-1}
-.signal-text.signal-active{text-shadow:-2px 0 0 #00e8eea0,2px 0 0 #ff286b9c,0 0 8px color-mix(in srgb,var(--accent) 55%,transparent),0 0 16px color-mix(in srgb,var(--accent) 28%,transparent)}
+.signal-text.signal-active{text-shadow:-.5px 0 0 #00e8ee36,.5px 0 0 #ff286b30}
+.headline.signal-active,.omen-main.signal-active,.omen-heading.signal-active,.collapse-text.signal-active{text-shadow:-1px 0 0 #00e8ee50,1px 0 0 #ff286b48,0 0 3px color-mix(in srgb,var(--accent) 19%,transparent)}
+.signal-text.signal-active>.signal-gl{opacity:.8}
+.headline.signal-active>.signal-gl,.omen-main.signal-active>.signal-gl,.omen-heading.signal-active>.signal-gl,.collapse-text.signal-active>.signal-gl{opacity:1}
 .signal-gl{z-index:2}
-.barcode-stage.signal-active{box-shadow:0 0 8px color-mix(in srgb,var(--accent) 40%,transparent),0 0 18px color-mix(in srgb,var(--accent) 22%,transparent)}
+.barcode-stage.signal-active{box-shadow:0 0 5px color-mix(in srgb,var(--accent) 22%,transparent),0 0 10px color-mix(in srgb,var(--accent) 10%,transparent)}
 .no-motion .bg-gl,.no-motion .signal-gl{display:none!important}
 .no-motion .signal-text{text-shadow:none!important}
 .no-motion .barcode-stage{box-shadow:none!important}
@@ -512,6 +515,7 @@ void main(){
 
 /* Actual glyph and barcode mask sampling. Transparent RGB ghosts leave DOM readable. */
 
+
 const signalFragment=`
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -529,37 +533,32 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+u_seed.x*29.0)*437.
 float maskAt(vec2 p){if(p.x<0.0||p.x>1.0||p.y<0.0||p.y>1.0)return 0.0;return texture2D(u_mask,p).a;}
 void main(){
  vec2 uv=v_uv;
- float isBar=1.0-step(0.5,abs(u_kind-1.0));
- float isFault=step(1.5,u_kind);
- float t=u_time*(0.70+u_seed.z*0.55)+u_seed.w*11.0;
- float row=floor(uv.y*(18.0+floor(u_seed.x*24.0)));
- // Smoothly varying bands instead of abrupt, full-field flashes.
- float phase=floor(t*1.6),f=fract(t*1.6);
+ float bar=1.0-step(0.5,abs(u_kind-1.0));
+ float fault=1.0-step(0.5,abs(u_kind-2.0));
+ float heading=1.0-step(0.5,abs(u_kind-3.0));
+ float mainText=max(fault,heading);
+ float strength=0.45+0.40*mainText+0.55*bar;
+ float t=u_time*(0.68+u_seed.z*0.40)+u_seed.w*7.0;
+ float row=floor(uv.y*(14.0+floor(u_seed.x*16.0)));
+ float phase=floor(t*1.2),f=fract(t*1.2);
  float rn=mix(hash(vec2(row,phase)),hash(vec2(row,phase+1.0)),smoothstep(0.0,1.0,f));
- float gate=smoothstep(0.58,0.95,rn);
- float shift=(rn-0.5)*(0.018+0.012*isBar+0.018*isFault)*(1.0+2.5*gate);
- float dx=(3.8+5.2*gate+3.5*isFault+1.0*isBar)/max(u_size.x,1.0);
- float dy=(1.0+1.8*gate)/max(u_size.y,1.0);
- float base=maskAt(uv),edge=1.0-base*0.87;
- float mC1=maskAt(uv+vec2(dx+shift,dy*0.15));
- float mC2=maskAt(uv+vec2(dx*2.15+shift*1.5,-dy*0.35));
- float mR1=maskAt(uv-vec2(dx-shift,dy*0.1));
- float mR2=maskAt(uv-vec2(dx*2.0-shift*1.5,-dy*0.25));
- float trail=maskAt(uv+vec2(shift*2.5+dx*3.2,0.0));
- float echo=maskAt(uv-vec2(shift*1.8+dx*3.8,0.0));
- float scan=exp(-abs(uv.y-fract(t*(0.10+0.04*isBar)+u_seed.x))*18.0);
- float sweep=exp(-abs(uv.x-fract(t*0.068+u_seed.y))*14.0);
- float halo=max(0.0,(maskAt(uv+vec2(dx,0.0))+maskAt(uv-vec2(dx,0.0))+maskAt(uv+vec2(0.0,dy))+maskAt(uv-vec2(0.0,dy)))*0.25-base*0.55);
- float spark=step(0.992,hash(floor(uv*u_size*0.7)+vec2(phase,row)))*gate;
- float aC=(mC1*0.66+mC2*0.28)*edge;
- float aR=(mR1*0.58+mR2*0.26)*edge;
- float aT=(trail+echo)*edge*(0.12+0.26*gate);
- float aH=halo*0.25;
- float aS=scan*(0.13+0.34*base+0.12*isBar)+sweep*(0.06+0.20*base);
- float aP=spark*0.18;
- float sum=aC+aR+aT+aH+aS+aP;
- vec3 col=(vec3(0.02,0.96,1.0)*aC+vec3(1.0,0.12,0.52)*aR+mix(u_color,vec3(0.88,1.0,0.96),0.4)*(aT+aH+aS)+vec3(0.5,0.95,0.82)*aP)/max(sum,0.001);
- gl_FragColor=vec4(col,min(sum,0.88));
+ float gate=smoothstep(0.72,0.96,rn);
+ float shift=(rn-0.5)*(0.004+0.004*bar+0.003*fault)*(1.0+1.0*gate)*strength;
+ float dx=(0.8+0.9*gate+0.5*fault+0.6*bar)*strength/max(u_size.x,1.0);
+ float dy=0.55/max(u_size.y,1.0);
+ float base=maskAt(uv),edge=1.0-smoothstep(0.05,0.68,base);
+ float mC=maskAt(uv+vec2(dx+shift,dy*0.10));
+ float mR=maskAt(uv-vec2(dx-shift,dy*0.08));
+ float trail=maskAt(uv+vec2(shift*1.3+dx*1.6,0.0));
+ float scan=exp(-abs(uv.y-fract(t*0.08+u_seed.x))*28.0);
+ float halo=max(0.0,(maskAt(uv+vec2(dx,0.0))+maskAt(uv-vec2(dx,0.0)))*0.18-base*0.28);
+ float aC=mC*edge*0.29*strength,aR=mR*edge*0.26*strength;
+ float aT=trail*edge*(0.025+0.055*gate)*strength;
+ float aH=halo*0.10*strength;
+ float aS=scan*(0.018+0.055*base+0.055*bar)*strength;
+ float sum=aC+aR+aT+aH+aS;
+ vec3 col=(vec3(0.05,0.94,1.0)*aC+vec3(1.0,0.16,0.52)*aR+mix(u_color,vec3(0.88,1.0,0.96),0.28)*(aT+aH+aS))/max(sum,0.001);
+ gl_FragColor=vec4(col,min(sum,0.17+0.19*mainText+0.24*bar));
 }
 `;
 
@@ -667,8 +666,8 @@ const crestGPU=(()=>{
   const mask=document.createElement('canvas');mask.width=W;mask.height=H;
   const m=mask.getContext('2d',{alpha:true});if(!m)return null;
   const ok=isBar?rasterBarcode(stage,m):rasterText(stage,m,rect);if(!ok)return null;
-  const seed=seedOf(stage),fault=!!stage.closest('.anomaly');
-  d={ctx,mask,w,h,seed,color:colorOf(getComputedStyle(stage).getPropertyValue('--accent')||getComputedStyle(stage).color),kind:isBar?1:fault?2:0,isBar};cache.set(stage,d);return d;
+  const seed=seedOf(stage),fault=!!stage.closest('.anomaly'),heading=stage.matches('.headline,.omen-main,.omen-heading,.collapse-text');
+  d={ctx,mask,w,h,seed,color:colorOf(getComputedStyle(stage).getPropertyValue('--accent')||getComputedStyle(stage).color),kind:isBar?1:heading?(fault?2:3):0,isBar};cache.set(stage,d);return d;
  }
  function visible(selector,limit,top){
   return Array.from(document.querySelectorAll(selector)).map(stage=>({stage,rect:stage.getBoundingClientRect()})).filter(({rect})=>rect.width>0&&rect.height>0&&rect.bottom>top&&rect.top<window.innerHeight&&rect.right>0&&rect.left<window.innerWidth).sort((a,b)=>Math.abs((a.rect.top+a.rect.bottom)/2-window.innerHeight/2)-Math.abs((b.rect.top+b.rect.bottom)/2-window.innerHeight/2)).slice(0,limit);
@@ -715,6 +714,7 @@ const crestGPU=(()=>{
 
 /* Independent, low-resolution background WebGL renderer.
    A hash of recent actual tag seeds selects geometry; transitions are eased. */
+
 const backgroundFragment=`
 #ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -731,41 +731,58 @@ uniform float u_mix;
 uniform float u_time;
 uniform float u_omen;
 float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*437.13);}
-mat2 rot(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
-float noise(vec2 p){vec2 i=floor(p),f=fract(p),u=f*f*(3.0-2.0*f);return mix(mix(hash(i),hash(i+vec2(1.0,0.0)),u.x),mix(hash(i+vec2(0.0,1.0)),hash(i+vec2(1.0,1.0)),u.x),u.y);}
-float fbm(vec2 p){float v=0.0,a=0.52;for(int i=0;i<4;i++){v+=a*noise(p);p=rot(0.47)*p*2.03+vec2(0.17,0.31);a*=0.48;}return v;}
-float ln(float d,float w){return 1.0-smoothstep(w,w+0.012,abs(d));}
-vec3 field(vec2 p,vec4 a,vec4 b,float t){
- vec2 q=rot(t*0.038+b.z*6.28318)*(p+vec2(a.x-0.5,a.y-0.5)*0.58);
- float n1=fbm(q*(2.2+a.z*2.4)+vec2(t*0.07,-t*0.05));
- float n2=fbm(rot(1.3)*q*(2.8+b.x*2.4)+vec2(-t*0.04,t*0.07));
- float c1=ln(fract(n1*(5.0+floor(a.w*5.0)))-0.5,0.045);
- float c2=ln(fract(n2*(4.0+floor(b.w*6.0)))-0.5,0.035);
- float r=length(q),ang=atan(q.y,q.x);
- float petals=5.0+floor(a.x*10.0),phase=t*0.12+b.y*6.28;
- float sig=ln(r-(0.62+0.13*cos(ang*petals+phase)),0.005);
- float sig2=ln(r-(0.32+0.09*cos(ang*(petals+2.0)-phase)),0.005);
- float rings=ln(r-0.85,0.005)*step(0.34,abs(sin(ang*petals*2.0+phase)))+ln(r-0.96,0.004);
- float rays=ln(sin(ang*petals*0.5+phase)*r,0.004)*smoothstep(0.18,0.35,r)*(1.0-smoothstep(0.83,0.98,r));
- vec2 grid=rot(b.x*1.57)*p*(3.0+floor(a.y*6.0)),cell=floor(grid),g=fract(grid)-0.5;
- float circuit=ln(min(abs(g.x),abs(g.y)),0.016)*step(0.54,hash(cell+floor(b.z*21.0)))*step(0.65,max(abs(p.x),abs(p.y)));
- float node=ln(length(g)-0.085,0.016)*step(0.75,hash(cell+7.0));
- float cloud=smoothstep(0.23,0.85,n1*0.55+n2*0.45);
- vec3 cold=mix(vec3(0.035,0.20,0.18),vec3(0.07,0.12,0.26),a.w);
- vec3 warm=mix(vec3(0.17,0.045,0.16),vec3(0.23,0.12,0.035),b.y);
- return vec3(0.009,0.014,0.021)+cold*(c1*0.20+sig*0.68+sig2*0.52+rings*0.45+rays*0.27+circuit*0.27+node*0.25+cloud*0.20)+warm*(c2*0.21+sig2*0.38+rings*0.15+cloud*0.13);
+float slowNoise(vec2 p,float t){
+ float i=floor(t),f=fract(t);
+ return mix(hash(p+vec2(i*1.71,i*0.37)),hash(p+vec2((i+1.0)*1.71,(i+1.0)*0.37)),smoothstep(0.0,1.0,f));
+}
+vec3 blockField(vec2 uv,vec4 a,vec4 b,float t){
+ // Coarse, medium and small codec-like rectangular macroblocks.
+ vec2 off=floor(a.xy*97.0),off2=floor(b.xy*83.0);
+ vec2 size1=vec2(10.0+floor(a.z*9.0),4.0+floor(b.z*6.0));
+ vec2 size2=vec2(22.0+floor(a.w*22.0),12.0+floor(b.w*12.0));
+ vec2 size3=vec2(48.0+floor(b.x*36.0),26.0+floor(a.y*22.0));
+ float row=floor(uv.y*(18.0+floor(a.x*17.0)));
+ float rowSignal=slowNoise(vec2(row+off.y,off.x),t*0.67);
+ vec2 q=uv;
+ q.x+=floor((rowSignal-0.5)*10.0)*0.011*smoothstep(0.63,0.94,rowSignal);
+ float coarse=slowNoise(floor(q*size1)+off,t*0.34);
+ float mid=slowNoise(floor(q*size2)+off2,t*0.72);
+ float fine=slowNoise(floor(q*size3)+off+off2,t*1.12);
+ float large=pow(smoothstep(0.64,0.95,coarse),2.0);
+ float small=smoothstep(0.72,0.96,mid);
+ float crumb=smoothstep(0.80,0.98,fine);
+ float loss=smoothstep(0.58,0.92,slowNoise(vec2(floor(q.y*34.0),off.x+12.0),t*0.43));
+ float stripe=smoothstep(0.82,0.98,slowNoise(vec2(floor(q.y*100.0),off2.y),t*0.95));
+ float xMask=step(0.28,hash(vec2(floor(q.x*5.0)+off2.x,row)));
+ // Occasional larger damaged packets, smoothly arriving and fading.
+ float packetClock=t*0.22+b.x*13.0;
+ float packetId=floor(packetClock);
+ float life=sin(3.14159265*fract(packetClock));
+ float enabled=step(0.43,hash(vec2(packetId,off.x+8.0)));
+ vec2 origin=vec2(hash(vec2(packetId,off.y+2.0))*0.78,hash(vec2(packetId,off2.x+4.0))*0.85);
+ vec2 extent=vec2(0.12+hash(vec2(packetId,off.x+6.0))*0.32,0.035+hash(vec2(packetId,off2.y+3.0))*0.18);
+ vec2 inside=step(origin,q)*step(q,origin+extent);
+ float packet=inside.x*inside.y*life*enabled;
+ float tile=hash(floor(q*vec2(70.0,44.0))+off2);
+ vec3 base=vec3(0.009,0.013,0.018);
+ vec3 cold=mix(vec3(0.035,0.17,0.15),vec3(0.045,0.095,0.19),b.z);
+ vec3 warm=mix(vec3(0.105,0.035,0.12),vec3(0.15,0.09,0.035),a.w);
+ vec3 col=base+cold*(large*0.38+small*0.24+loss*xMask*0.14+stripe*0.20)+warm*(small*0.14+crumb*0.22);
+ col=mix(col,base*0.45,smoothstep(0.85,0.99,coarse)*0.48);
+ col=mix(col,base+cold*(0.18+tile*0.34)+warm*crumb*0.18,packet*0.62);
+ return col;
 }
 void main(){
- vec2 uv=v_uv,p=(uv-0.5)*vec2(u_resolution.x/max(1.0,u_resolution.y),1.0)*2.0;
+ vec2 uv=v_uv;
  float t=u_time;
- vec3 col=mix(field(p,u_oldA,u_oldB,t),field(p,u_a,u_b,t),smoothstep(0.0,1.0,u_mix));
+ vec3 col=mix(blockField(uv,u_oldA,u_oldB,t),blockField(uv,u_a,u_b,t),smoothstep(0.0,1.0,u_mix));
  float grain=hash(floor(uv*u_resolution)+vec2(floor(t*3.0),0.0));
- float scan=0.5+0.5*sin(uv.y*u_resolution.y*3.14159+t*0.8);
- float sweep=exp(-abs(uv.y-fract(t*0.037))*28.0);
- col+=vec3(0.025,0.038,0.043)*(grain*0.35+scan*0.13+sweep*0.4);
- col=mix(col,col*vec3(1.65,0.62,0.74)+vec3(0.04,0.002,0.009),clamp(u_omen,0.0,1.0)*0.65);
- float vignette=1.0-0.38*smoothstep(0.38,1.5,length(p));
- gl_FragColor=vec4(clamp(col*vignette,0.0,0.36),1.0);
+ float scan=0.5+0.5*sin(uv.y*u_resolution.y*3.14159);
+ col+=vec3(0.012,0.017,0.019)*(grain*0.35+scan*0.10);
+ col=mix(col,col*vec3(1.35,0.78,0.85)+vec3(0.014,0.0,0.003),clamp(u_omen,0.0,1.0)*0.45);
+ vec2 p=uv-0.5;
+ float vignette=1.0-0.20*smoothstep(0.25,0.70,length(p));
+ gl_FragColor=vec4(clamp(col*vignette,0.0,0.19),1.0);
 }
 `;
 const backgroundGPU=(()=>{
@@ -773,7 +790,7 @@ const backgroundGPU=(()=>{
  const lerp=(x,y,t)=>x.map((v,i)=>v+(y[i]-v)*t);
  function resize(){
   if(!canvas||!gl)return;
-  const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight),scale=Math.min(.62,900/w,600/h);
+  const w=Math.max(1,window.innerWidth),h=Math.max(1,window.innerHeight),scale=Math.min(.42,720/w,440/h);
   const W=Math.max(1,Math.round(w*scale)),H=Math.max(1,Math.round(h*scale));
   if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;gl.viewport(0,0,W,H)}
  }
