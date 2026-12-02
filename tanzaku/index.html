@@ -71,12 +71,32 @@ header{max-width:1450px;margin:auto;padding:30px clamp(14px,4vw,52px) 18px}.eyeb
 .crest-caption{font-size:9px;letter-spacing:.06em;text-align:center;overflow-wrap:anywhere;max-width:100%;line-height:1.5}
 .omen .art.crest-panel svg{width:min(100%,290px);aspect-ratio:200/104}
 @media(prefers-reduced-motion:reduce){.crest-svg{animation:none!important}}
+
+/* Low-luminance interference, behind all interactive content. */
+body{isolation:isolate;background:radial-gradient(ellipse at 80% 0,#171020 0,transparent 48%),radial-gradient(ellipse at 18% 35%,#0d1b1a 0,transparent 55%),#07090c}
+body::before{z-index:-2;opacity:.48}
+.ambient-noise,.ambient-scan{position:fixed;inset:0;pointer-events:none;z-index:-1}
+.ambient-noise{inset:-12px;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='192'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.73' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");background-size:192px 192px;mix-blend-mode:screen;animation:ambient-drift 11s steps(7,end) infinite}
+.ambient-scan{opacity:.5;background:repeating-linear-gradient(0deg,transparent 0 3px,#01040788 3px 4px),repeating-linear-gradient(0deg,transparent 0 47px,#5fc9b50a 47px 49px,transparent 49px 109px);background-size:auto,100% 220px;animation:ambient-scan 27s linear infinite}
+@keyframes ambient-drift{0%{transform:translate(-5px,-5px)}50%{transform:translate(5px,3px)}100%{transform:translate(-5px,-5px)}}
+@keyframes ambient-scan{to{background-position:0 0,0 220px}}
+.crest-stage{position:relative;width:min(100%,290px);aspect-ratio:200/104;isolation:isolate;overflow:hidden}
+.art.crest-panel .crest-stage .crest-svg{width:100%;height:100%;aspect-ratio:auto;display:block;transition:opacity .45s ease}
+.crest-gl{display:none;position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
+.crest-stage.gl-active .crest-gl{display:block}
+.crest-stage.gl-active .crest-svg{opacity:.48;animation:none}
+.no-motion .crest-stage .crest-gl{display:none!important}
+.no-motion .crest-stage .crest-svg{opacity:1!important}
+.no-motion .ambient-noise,.no-motion .ambient-scan{animation:none!important}
+#gpu-status{color:#91c6bd;font-size:10px;white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.crest-stage .crest-gl{display:none!important}.crest-stage .crest-svg{opacity:1!important;transition:none}.ambient-noise,.ambient-scan{animation:none!important}}
 </style>
 </head>
 <body>
+<div class="ambient-noise" aria-hidden="true"></div><div class="ambient-scan" aria-hidden="true"></div>
 <header><div class="eyebrow">PUBLIC REVELATION NETWORK // CH. 09 // UNAUTHORIZED RECEPTION</div><h1>終末<span>広報網</span></h1><p class="intro">電子短冊無限生成機 / 祈祷・行政命令・救済広告・未確認電文を受信中。<br>架空の世界観を表現する手続き型生成アートです。識別コードは装飾用です。</p></header>
 <nav class="toolbar" aria-label="生成設定">
-<div class="primary-controls"><div class="controls receive-controls"><button id="one" class="receive-primary">受信 +1</button><button id="batch">受信 +8</button></div><div class="controls playback-controls"><button id="auto" aria-pressed="true">自動受信 ON</button><button id="scroll" aria-pressed="false">スクロール OFF</button><button id="motion" aria-pressed="true">演出 ON</button></div><div class="status">受信 <strong id="count">0</strong> / 異常 <strong id="faults">0</strong> / 保持 48</div></div>
+<div class="primary-controls"><div class="controls receive-controls"><button id="one" class="receive-primary">受信 +1</button><button id="batch">受信 +8</button></div><div class="controls playback-controls"><button id="auto" aria-pressed="true">自動受信 ON</button><button id="scroll" aria-pressed="false">スクロール OFF</button><button id="motion" aria-pressed="true">演出 ON</button></div><div class="status"><span id="gpu-status" title="紋章描画方式">SVG / STATIC</span> · 受信 <strong id="count">0</strong> / 異常 <strong id="faults">0</strong> / 保持 48</div></div>
 <details class="advanced" id="advanced"><summary>特殊札・詳細設定</summary><div class="advanced-body"><div class="special-controls"><label for="special-type">特殊札</label><select id="special-type"><option value="random">異常札（ランダム）</option><option value="noise">ノイズ札</option><option value="hex">HEXダンプ札</option><option value="collapse">構文崩壊札</option><option value="doom">終末札</option><option value="misfortune">大凶札</option><option value="prophecy">不気味な予言札</option><option value="fortune">奇怪な幸運札</option></select><button id="special">特殊札を受信</button></div><div class="settings"><label class="setting">系統 <select id="mode"><option value="mixed">混線 / 全系統</option><option value="sign">終末看板</option><option value="ofuda">電子御札</option><option value="admin">中央広報</option><option value="wide">都市掲示</option></select></label><label class="setting">間隔 <input id="interval" type="range" min="1" max="8" value="3" step="1"><span id="seconds">3秒</span></label><label class="setting">異常率 <input id="rate" type="range" min="0" max="100" value="8" step="1"><span id="percent">8%</span></label><button id="clear" class="clear-control">札を消去</button></div></div></details></nav>
 <main id="gallery" aria-label="受信した電子短冊"></main>
 <script>
@@ -287,9 +307,9 @@ function uniqueCrest(id,issuer,type,forced){
  const serial=id.replace(/-/g,'').toUpperCase();
  for(let i=0;i<serial.length;i++){let v=parseInt(serial[i],16);for(let b=0;b<4;b++)if(v&(1<<b))a+='<rect x="'+(8+i*5)+'" y="'+(83+b*3)+'" width="3" height="2" fill="currentColor" stroke="none"/>'}
  const name=crestNames[family];
- return {name,family,serial,svg:'<svg class="crest-svg" viewBox="0 0 200 104" role="img" aria-label="'+name+' '+serial+'" fill="none" stroke="currentColor" stroke-width="'+F(.85+r()*.65)+'" stroke-linecap="square" stroke-linejoin="round"><path d="M2 15V2H15M185 2H198V15M2 89V102H15M185 102H198V89" opacity=".7"/>'+a+'</svg>'};
+ return {name,family,serial,gpuSeed:Array.from({length:4},()=>Math.floor(r()*65536)).join(','),svg:'<svg class="crest-svg" viewBox="0 0 200 104" role="img" aria-label="'+name+' '+serial+'" fill="none" stroke="currentColor" stroke-width="'+F(.85+r()*.65)+'" stroke-linecap="square" stroke-linejoin="round"><path d="M2 15V2H15M185 2H198V15M2 89V102H15M185 102H198V89" opacity=".7"/>'+a+'</svg>'};
 }
-function crestPanel(art){return '<div class="art crest-panel">'+art.svg+'<div class="crest-caption">'+esc(art.name)+' / '+esc(art.serial)+'</div></div>'}
+function crestPanel(art){return '<div class="art crest-panel"><div class="crest-stage" data-family="'+esc(art.family)+'" data-seed="'+esc(art.gpuSeed)+'">'+art.svg+'<canvas class="crest-gl" width="320" height="168" aria-hidden="true"></canvas></div><div class="crest-caption">'+esc(art.name)+' / '+esc(art.serial)+'</div></div>'}
 
 function makeTag(force=false){if(typeof force==="string")return ["doom","misfortune","prophecy","fortune"].includes(force)?omenTag(force):corruptTag(force);let mode=$('mode').value;if(mode==='mixed')mode=pick(['sign','sign','ofuda','ofuda','admin','wide']);const bad=force||chance(Number($('rate').value)/100);if(bad){const p=Math.random();if(p<.16)return corruptTag('noise');if(p<.32)return corruptTag('hex');if(p<.44)return corruptTag('collapse');if(p<.54)return omenTag('doom');if(p<.66)return omenTag('misfortune');if(p<.78)return omenTag('prophecy');if(p<.90)return omenTag('fortune')}const c=languageContext(),id=hex(8)+'-'+hex(4),agency=organization(bad?'raw':mode),anomaly=newStatus('anomaly',c),art=uniqueCrest(id,agency,bad?'anomaly':mode),code=garble(),pal=bad?pick([palettes[2],palettes[0],palettes[1]]):mode==='sign'?pick([palettes[0],palettes[0],palettes[0],palettes[4]]):pick(palettes),main=sentence(bad?'anomaly':mode,c),sub=sentence(bad?'anomaly':'motto',c),warn=bad?anomaly:sentence('warning',c),aux=sentence('motto',c),vertical=(mode==='ofuda'&&main.length<=30)||(mode==='sign'&&main.length<=20&&chance(.24)),vsize=main.length>23?21:main.length>17?25:main.length>12?29:35,header=mode==='wide'?pick(D.place):agency,tag=document.createElement('article');
 tag.className='device new'+(mode==='wide'?' wide':'')+(bad?' anomaly':'');['--ink','--paper','--accent','--headline','--alert','--alertInk'].forEach((k,i)=>tag.style.setProperty(k,pal[i]));tag.style.setProperty('--vsize',vsize+'px');const ticker=`${bad?anomaly:'PUBLIC REVELATION NETWORK'} // ${aux} // ${id}　　`;const artHTML=crestPanel(art);const msg=`<div class="message${vertical?' vertical':''}">${vertical?`<span class="side">${bad?'異常受信':'祈祷認証'}</span>`:''}<h2 class="headline">${esc(main)}</h2><div class="sub">${esc(sub)}</div></div>`;
@@ -380,11 +400,151 @@ function omenTag(type){
  $('gallery').append(tag);total++;errors++;while($('gallery').children.length>48)$('gallery').firstElementChild.remove();$('count').textContent=total.toLocaleString();$('faults').textContent=errors.toLocaleString();return tag;
 }
 
+
+/* A single WebGL1 renderer, copied into visible 2D canvases. No per-card GL contexts. */
+const crestVertex=`
+attribute vec2 a_position;
+varying vec2 v_uv;
+void main(){v_uv=a_position*0.5+0.5;gl_Position=vec4(a_position,0.0,1.0);}
+`;
+const crestFragment=`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec4 u_seed;
+uniform vec3 u_color;
+uniform float u_time;
+uniform float u_kind;
+const float PI=3.14159265;
+const float TAU=6.2831853;
+mat2 turn(float a){return mat2(cos(a),-sin(a),sin(a),cos(a));}
+float line(float d,float w){return 1.0-smoothstep(w,w+0.010,abs(d));}
+float hash(vec2 p){return fract(sin(dot(p,vec2(31.17,79.31))+u_seed.x*17.0)*437.11);}
+float polygon(vec2 p,float n){float a=atan(p.y,p.x)+PI;return length(p)*cos(floor(0.5+a*n/TAU)*TAU/n-a);}
+float segment(vec2 p,vec2 a,vec2 b){vec2 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/max(dot(d,d),0.0001),0.0,1.0));}
+void main(){
+ vec2 uv=v_uv;vec2 p=(uv-0.5)*vec2(3.846154,2.0);
+ float t=u_time*(0.17+u_seed.z*0.21)+u_seed.w*TAU;
+ float k=floor(u_kind+0.5),n=5.0+floor(u_seed.x*9.0);
+ float hand=t*(u_seed.y>0.5?1.0:-1.0),v=0.0;
+ vec2 q=turn(hand*0.32)*p;
+ float r=length(q),a=atan(q.y,q.x);
+ if(k<0.5){
+  for(int i=0;i<4;i++){float j=float(i);float rad=0.23+j*0.17+(0.08+u_seed.y*0.07)*cos(a*(n+2.0*j)+hand+j*0.65);v+=line(r-rad,0.008)*0.66;}
+  v+=line(r-0.83,0.006)*0.55;
+ }else if(k<1.5){
+  for(int i=0;i<4;i++){float j=float(i);vec2 z=q-vec2(cos(t+j)*0.11,sin(t+j)*0.09);z=turn(j*0.31+hand*0.22)*z;z.y*=1.0+u_seed.y*0.3+j*0.08;v+=line(length(z)-(0.27+j*0.17),0.009)*0.62;}
+  v+=line(segment(q,vec2(-0.63,-0.43),vec2(0.63,0.43)),0.008)*0.5;
+ }else if(k<2.5){
+  vec2 z=turn(hand*0.22)*p;float scale=4.0+floor(u_seed.x*4.0);vec2 g=z*scale;vec2 cell=floor(g);vec2 f=fract(g)-0.5;
+  float h=hash(cell);float b=max(abs(f.x),abs(f.y));v=line(b-(0.15+0.15*h),0.025)*step(0.25,h)*smoothstep(1.35,0.15+1.0,length(vec2(0.0,0.0))); // mask below
+  v*=1.0-smoothstep(0.7,1.25,length(z*vec2(0.7,1.0)));
+  v+=line(polygon(z,4.0)-0.60,0.01);
+ }else if(k<3.5){
+  vec2 z=turn(0.08*sin(t))*p;float xx=z.x/1.34;
+  if(abs(xx)<1.0){float edge=(1.0-xx*xx)*(0.48+0.07*sin(t*0.7));v+=line(abs(z.y)-edge,0.008)+line(abs(z.y)-edge*0.68,0.006)*0.7;}
+  vec2 iris=z-vec2(0.16*sin(t),0.05*cos(t));v+=line(length(iris)-0.25,0.012)+line(length(iris*vec2(1.0,0.85))-0.13,0.006);
+  v+=0.24*(1.0-smoothstep(0.025,0.075,length(iris)));
+ }else if(k<4.5){
+  float m=4.0+floor(u_seed.y*4.0);vec2 g=p*vec2(3.8,m);vec2 cell=floor(g);vec2 f=fract(g)-0.5;float h=hash(cell);
+  float trace=min(abs(f.y),abs(f.x));float square=max(abs(p.x),abs(p.y));
+  v+=line(trace,0.016)*step(0.33,h)*(1.0-smoothstep(1.3,1.65,abs(p.x)))*step(0.23,square);
+  v+=line(square-0.24,0.009)+line(square-0.34,0.007)*0.7;
+  v+=line(length(f)-0.11,0.015)*step(0.8,h)*0.6;
+ }else if(k<5.5){
+  for(int i=0;i<5;i++){float j=float(i);vec2 z=turn(hand*(0.20+j*0.045)+j*0.26)*p;v+=line(polygon(z,3.0+floor(u_seed.x*5.0))-(0.17+j*0.14),0.008)*0.8;}
+ }else if(k<6.5){
+  for(int i=0;i<6;i++){float j=float(i);float y=-0.65+j*0.25;float w=sin(p.x*(6.0+u_seed.x*9.0)+t+j*0.8)*sin(p.x*2.8+j*0.4+t*0.3)*0.105;v+=line(p.y-y-w,0.008)*0.72;}
+  v*=1.0-smoothstep(1.45,1.85,abs(p.x));
+ }else if(k<7.5){
+  vec2 g=vec2(p.x*(2.5+u_seed.x*1.5),p.y);float c=floor(g.x),x=fract(g.x)-0.5;
+  float s=hash(vec2(c,1.0));v+=line(x-0.09*sin(t*0.7+c),0.015)*step(abs(g.y),0.66);
+  v+=line(fract(g.y*3.0+s)-0.5+x*(s-0.5),0.027)*step(abs(x),0.32)*step(abs(g.y),0.65);
+ }else if(k<8.5){
+  for(int i=0;i<5;i++){float j=float(i);vec2 z=turn(j*0.65+hand*(0.13+j*0.03))*p;z.y*=2.0+j*0.21+u_seed.x;v+=line(length(z)-(0.49+j*0.08),0.009)*0.75;vec2 pt=vec2((0.49+j*0.08)*cos(t+j), (0.49+j*0.08)*sin(t+j));v+=0.5*(1.0-smoothstep(0.025,0.07,length(z-pt)));}
+ }else if(k<9.5){
+  for(int i=0;i<6;i++){float j=float(i);vec2 z=turn(j*0.19+hand*0.15)*p;float d=polygon(z,4.0+floor(u_seed.y*4.0));float gate=step(0.22,abs(sin(atan(z.y,z.x)*2.0+j+t*0.14)));v+=line(d-(0.14+j*0.12),0.008)*gate*0.8;}
+ }else if(k<10.5){
+  float sector=floor((a+PI)*n/TAU);float noise=hash(vec2(sector,3.0));float d=r-(0.38+0.29*noise+0.06*sin(t+sector));
+  v+=line(d,0.013)*step(0.25,noise);v+=line(sin(a*n/2.0+t*0.25)*r,0.013)*step(r,0.83)*step(0.16,r)*step(noise,0.85);
+  v+=line(r-0.85,0.006)*step(0.32,hash(vec2(sector,5.0)));
+ }else{
+  vec2 z=turn(hand*0.10)*p;
+  for(int i=0;i<12;i++){float j=float(i);vec2 a1=vec2(hash(vec2(j,2.0))*2.6-1.3,hash(vec2(j,4.0))*1.5-0.75);vec2 b1=vec2(hash(vec2(j+1.0,2.0))*2.6-1.3,hash(vec2(j+1.0,4.0))*1.5-0.75);a1+=0.045*vec2(sin(t+j),cos(t+j));b1+=0.045*vec2(sin(t+j+1.0),cos(t+j+1.0));v+=0.55*(1.0-smoothstep(0.012,0.045,length(z-a1)));v+=0.35*line(segment(z,a1,b1),0.006)*step(length(a1-b1),1.55);}
+ }
+ float halo=line(length(p)-0.91,0.004)*step(0.32,abs(sin(atan(p.y,p.x)*n*2.0+hand)));
+ float scan=0.045*exp(-36.0*abs(p.y-0.77*sin(t*0.7)));
+ float edge=1.0-smoothstep(0.80,0.99,abs(p.y));
+ float intensity=clamp(v*0.72+halo*0.27+scan,0.0,1.0)*edge;
+ intensity*=0.90+0.10*sin(t*0.6);
+ vec3 col=mix(u_color,vec3(0.82,1.0,0.98),0.18);
+ gl_FragColor=vec4(col*intensity,1.0);
+}
+`.replace('*smoothstep(1.35,0.15+1.0,length(vec2(0.0,0.0)))','');
+const crestGPU=(()=>{
+ const W=320,H=168,MAX_VISIBLE=12,FRAME_MS=1000/18;
+ let gl=null,program=null,canvas=null,buffer=null,uniform=null,ready=false,lastFrame=-1000,startTime=null,active=new Set(),cache=new WeakMap(),contextLost=false;
+ function status(s){const el=$('gpu-status');if(el)el.textContent=s}
+ function releaseActive(){for(const el of active)el.classList.remove('gl-active');active.clear()}
+ function compile(type,src){const shader=gl.createShader(type);gl.shaderSource(shader,src);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS)){const msg=gl.getShaderInfoLog(shader);gl.deleteShader(shader);throw Error(msg||'shader compile failed')}return shader}
+ function setup(){
+  ready=false;
+  let vs=null,fs=null;
+  try{
+   if(!canvas){
+    canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;ready=false;releaseActive();status('SVG / CONTEXT LOST')});
+    canvas.addEventListener('webglcontextrestored',()=>{contextLost=false;setup()});
+   }
+   gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'low-power'});
+   if(!gl){status('SVG / NO WEBGL');return}
+   vs=compile(gl.VERTEX_SHADER,crestVertex);fs=compile(gl.FRAGMENT_SHADER,crestFragment);program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+   if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program)||'program link failed');
+   buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+   gl.useProgram(program);const loc=gl.getAttribLocation(program,'a_position');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+   uniform={seed:gl.getUniformLocation(program,'u_seed'),color:gl.getUniformLocation(program,'u_color'),time:gl.getUniformLocation(program,'u_time'),kind:gl.getUniformLocation(program,'u_kind')};
+   gl.viewport(0,0,W,H);ready=true;status('WEBGL / READY');
+  }catch(err){ready=false;releaseActive();status('SVG / FALLBACK');console.warn('PRN WebGL:',err)}
+  finally{if(gl&&vs)gl.deleteShader(vs);if(gl&&fs)gl.deleteShader(fs)}
+ }
+ function info(stage){
+  let d=cache.get(stage);if(d)return d;
+  const dst=stage.querySelector('canvas.crest-gl'),ctx=dst&&dst.getContext('2d',{alpha:false});if(!ctx)return null;
+  const seed=stage.dataset.seed.split(',').map(x=>Number(x)/65536);
+  if(seed.length!==4||seed.some(x=>!Number.isFinite(x)))return null;
+  const rgb=getComputedStyle(stage).color.match(/[\d.]+/g)||[];
+  const color=rgb.length>=3?rgb.slice(0,3).map(x=>Math.min(255,Number(x))/255):[0.35,0.95,0.85];
+  const kind=crestFamilies.indexOf(stage.dataset.family);
+  d={ctx,seed,color,kind:Math.max(0,kind)};cache.set(stage,d);return d;
+ }
+ function frame(now){
+  if(!ready||contextLost)return;
+  if(!motion||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){if(active.size)releaseActive();status('WEBGL / PAUSED');return}
+  if(now-lastFrame<FRAME_MS)return;lastFrame=now;if(startTime===null)startTime=now;
+  const top=Math.max(0,document.querySelector('.toolbar')?.getBoundingClientRect().bottom||0);
+  const panels=Array.from(document.querySelectorAll('.crest-stage')).map(stage=>({stage,rect:stage.getBoundingClientRect()})).filter(({rect})=>rect.width>0&&rect.height>0&&rect.bottom>top&&rect.top<window.innerHeight&&rect.right>0&&rect.left<window.innerWidth).sort((a,b)=>Math.abs((a.rect.top+a.rect.bottom)/2-window.innerHeight/2)-Math.abs((b.rect.top+b.rect.bottom)/2-window.innerHeight/2)).slice(0,MAX_VISIBLE);
+  const next=new Set();
+  try{
+   for(const {stage} of panels){
+    const d=info(stage);if(!d)continue;
+    gl.uniform4fv(uniform.seed,d.seed);gl.uniform3fv(uniform.color,d.color);gl.uniform1f(uniform.kind,d.kind);gl.uniform1f(uniform.time,((now-startTime)/1000)%3600);
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+    d.ctx.drawImage(canvas,0,0,W,H);stage.classList.add('gl-active');next.add(stage);
+   }
+   for(const stage of active)if(!next.has(stage))stage.classList.remove('gl-active');active=next;status('WEBGL / '+active.size+' ACTIVE');
+  }catch(err){for(const stage of next)stage.classList.remove('gl-active');ready=false;releaseActive();status('SVG / FALLBACK');console.warn('PRN WebGL frame:',err)}
+ }
+ return {setup,frame,releaseActive};
+})();
+
 function batch(n){for(let i=0;i<n;i++)makeTag()}
 function toggleButton(id,on,label){const b=$(id);b.setAttribute('aria-pressed',String(on));b.textContent=label+' '+(on?'ON':'OFF')}
 function start(){clearInterval(timer);timer=null;if(auto)timer=setInterval(()=>makeTag(),Number($('interval').value)*1000)}
-function tick(t){if(scrolling&&last&&!$('advanced').open&&!document.querySelector('.toolbar:focus-within')&&!document.querySelector('.toolbar:hover')){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)window.scrollBy(0,dy);else if(!auto)window.scrollTo(0,0)}}else carry=0;last=t;requestAnimationFrame(tick)}
+function tick(t){if(scrolling&&last&&!$('advanced').open&&!document.querySelector('.toolbar:focus-within')&&!document.querySelector('.toolbar:hover')){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)window.scrollBy(0,dy);else if(!auto)window.scrollTo(0,0)}}else carry=0;last=t;crestGPU.frame(t);requestAnimationFrame(tick)}
 $('one').onclick=()=>makeTag();$('batch').onclick=()=>batch(8);$('special').onclick=()=>{const type=$('special-type').value;makeTag(type==='random'?true:type)};$('auto').onclick=()=>{auto=!auto;toggleButton('auto',auto,'自動受信');start()};$('scroll').onclick=()=>{scrolling=!scrolling;toggleButton('scroll',scrolling,'スクロール')};$('motion').onclick=()=>{motion=!motion;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出')};$('clear').onclick=()=>{$('gallery').replaceChildren();total=errors=0;$('count').textContent=$('faults').textContent='0'};$('interval').oninput=()=>{$('seconds').textContent=$('interval').value+'秒';start()};$('rate').oninput=()=>{$('percent').textContent=$('rate').value+'%'};
-if(motion)scrolling=true;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出');toggleButton('scroll',scrolling,'スクロール');batch(12);start();requestAnimationFrame(tick);
+if(motion)scrolling=true;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出');toggleButton('scroll',scrolling,'スクロール');batch(12);start();crestGPU.setup();requestAnimationFrame(tick);
 </script>
 </body></html>
