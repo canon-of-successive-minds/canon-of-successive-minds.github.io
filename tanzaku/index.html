@@ -133,10 +133,44 @@ body::before{z-index:-3}
 @keyframes crt-tracking{0%{background-position:0 135%}100%{background-position:0 -135%}}
 .no-motion .device::after,.no-motion .screen::before,.no-motion .barcode-stage::before,.no-motion .barcode-stage::after{display:none!important}
 @media(prefers-reduced-motion:reduce){.device::after,.screen::before,.barcode-stage::before,.barcode-stage::after{display:none!important}}
+
+/* Industrial receiver backplane. The existing block-noise canvas stays behind it. */
+.terminal-backplane{position:fixed;inset:7px 7px 57px;z-index:-1;pointer-events:none;border:1px solid #78a99b20;overflow:hidden;color:#83a99d30;font:10px ui-monospace,monospace;letter-spacing:.14em}
+.terminal-backplane::before{content:"";position:absolute;inset:7px;border:1px solid #739a8f12;background:repeating-linear-gradient(90deg,transparent 0 95px,#8bcbbb09 95px 96px);mask-image:linear-gradient(90deg,#000 0%,transparent 17%,transparent 83%,#000 100%)}
+.terminal-corner{position:absolute;width:24px;height:24px;border:2px solid #6d9b8f48}
+.terminal-corner.tl{top:0;left:0;border-right:0;border-bottom:0}.terminal-corner.tr{top:0;right:0;border-left:0;border-bottom:0}.terminal-corner.bl{bottom:0;left:0;border-right:0;border-top:0}.terminal-corner.br{bottom:0;right:0;border-left:0;border-top:0}
+.terminal-side{position:absolute;top:22%;bottom:14%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:18px;width:20px;overflow:hidden}
+.terminal-side.left{left:6px}.terminal-side.right{right:6px}
+.terminal-side span{writing-mode:vertical-rl;white-space:nowrap}
+.terminal-watermark{position:absolute;right:4%;top:32%;font-size:clamp(22px,5vw,76px);font-weight:800;line-height:1.12;text-align:right;color:#6b9b8e0e}
+.terminal-readout{position:fixed;left:0;right:0;bottom:0;z-index:9;min-height:51px;display:grid;grid-template-columns:minmax(112px,auto) minmax(0,1fr) minmax(95px,auto);align-items:center;gap:12px;padding:8px clamp(12px,3vw,40px);border-top:1px solid #45695e;background:linear-gradient(180deg,#0c1718f7,#060b0dfc);box-shadow:0 -5px 22px #0008;color:#82bbae;font:11px/1.45 ui-monospace,"Noto Sans Mono CJK JP",monospace;pointer-events:none;transition:background-color .5s,border-color .5s}
+.terminal-readout::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 3px,#0002 3px 4px);opacity:.35}
+.terminal-indicator{display:flex;align-items:center;gap:8px;letter-spacing:.09em;white-space:nowrap}
+.terminal-indicator i{width:6px;height:6px;border-radius:50%;background:#7ed3b6;box-shadow:0 0 8px #7ed3b655;flex:none}
+.terminal-line{min-width:0;overflow-wrap:anywhere;line-height:1.45;color:#a5c4b9;font-size:12px}
+#terminal-cursor{color:#6dd2b2;margin-left:5px;opacity:.55;animation:relay-cursor 2.4s ease-in-out infinite}
+.terminal-meta{display:flex;flex-direction:column;text-align:right;font-size:9px;color:#76978e;overflow-wrap:anywhere}
+.terminal-readout.terminal-unknown{border-color:#805c5c;background:linear-gradient(180deg,#211517fc,#100c10fc)}
+.terminal-unknown .terminal-indicator{color:#d6a09a}
+.terminal-unknown .terminal-indicator i{background:#e9a18f;box-shadow:0 0 8px #e9a18f55}
+.terminal-unknown .terminal-line{color:#f2d5c5;font-weight:600;font-size:clamp(12px,1.5vw,17px)}
+.terminal-unknown #terminal-cursor{color:#f0ae98}
+@keyframes relay-cursor{0%,100%{opacity:.32}50%{opacity:.78}}
+body{padding-bottom:68px}
+html{scroll-padding-bottom:68px}
+@media(max-width:760px){.terminal-backplane{inset:4px 4px 72px}.terminal-side{display:none}.terminal-readout{grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:7px 12px;min-height:64px}.terminal-indicator{font-size:9px;grid-column:1}.terminal-meta{grid-column:2;grid-row:1;font-size:8px}.terminal-meta span+span{display:none}.terminal-line{grid-column:1/-1;font-size:11px}.terminal-unknown .terminal-line{font-size:13px}body{padding-bottom:84px}html{scroll-padding-bottom:84px}}
+/* Preserve the weak, full-device analog overlay; slightly increase grain visibility. */
+.device::after{opacity:.24}
+.anomaly.device::after{opacity:.29}
+.screen::after{opacity:.65}
+.no-motion #terminal-cursor{animation:none!important;opacity:.45}
+@media(prefers-reduced-motion:reduce){#terminal-cursor{animation:none!important;opacity:.45}}
 </style>
 </head>
 <body>
 <canvas id="bg-gl" class="bg-gl" aria-hidden="true"></canvas><div class="ambient-noise" aria-hidden="true"></div><div class="ambient-scan" aria-hidden="true"></div>
+<div class="terminal-backplane" aria-hidden="true"><div class="terminal-corner tl"></div><div class="terminal-corner tr"></div><div class="terminal-corner bl"></div><div class="terminal-corner br"></div><div class="terminal-side left"><span>PRN / RX BUS 09</span><span>UNMANNED RELAY</span><span>CHANNEL MONITOR</span></div><div class="terminal-side right"><span>ARCHIVE // READ ONLY</span><span>FRAME SYNC</span><span>ORIGIN UNVERIFIED</span></div><div class="terminal-watermark">RELAY STATION<br>09 / 77</div></div>
+<div class="terminal-readout" id="terminal-readout" aria-hidden="true"><div class="terminal-indicator"><i></i><span id="terminal-mode">RX / STANDBY</span></div><div class="terminal-line"><span id="terminal-message">搬送波を探索しています…</span><span id="terminal-cursor">▌</span></div><div class="terminal-meta"><span id="terminal-source">NODE: UNASSIGNED</span><span id="terminal-check">CRC: ----</span></div></div>
 <header><div class="eyebrow">PUBLIC REVELATION NETWORK // CH. 09 // UNAUTHORIZED RECEPTION</div><h1>終末<span>広報網</span></h1><p class="intro">電子短冊無限生成機 / 祈祷・行政命令・救済広告・未確認電文を受信中。<br>架空の世界観を表現する手続き型生成アートです。識別コードは装飾用です。</p></header>
 <nav class="toolbar" aria-label="生成設定">
 <div class="primary-controls"><div class="controls receive-controls"><button id="one" class="receive-primary">受信 +1</button><button id="batch">受信 +8</button></div><div class="controls playback-controls"><button id="auto" aria-pressed="true">自動受信 ON</button><button id="scroll" aria-pressed="false">スクロール OFF</button><button id="motion" aria-pressed="true">演出 ON</button></div><div class="status"><span id="gpu-status" title="紋章描画方式">SVG / STATIC</span> · 受信 <strong id="count">0</strong> / 異常 <strong id="faults">0</strong> / 保持 48</div></div>
@@ -881,10 +915,57 @@ const backgroundGPU=(()=>{
  return {setup,frame,resize};
 })();
 
+
+/* Fictional relay log. Rare interruptions use elapsed visible animation time.
+   No external data or personal information is read. */
+const terminalRelay=(()=>{
+ const normal=[
+  '受信バッファを照合中','未登録の搬送波を監視中','広報網の署名を検証中','復号待ちの電文を保留中','旧世代回線からの応答を待機中','祭祀用フレームを再同期中','発行元の存在証明を照合中','記録領域への書き込みを完了','誤配信された電文を隔離中','未確認ノードの接続を監視中','時刻同期：応答待ち','受信帯域を再計算中'
+ ];
+ const intrusions=[
+  'この端末は、まだ製造されていない。','受信者のいない放送だけが継続している。','最後の管理者は記録から消去された。命令は有効である。','誰も祈っていない。祈祷結果だけが増え続けている。','この電文の発行日は世界の終了後に設定されている。','応答を停止した知性から、応答を受信した。','存在しない教区から同一の神託が再送されている。','記録庫の空白領域に、未発行の聖典が見つかった。','全ノードは停止済みである。なぜ通信が継続しているのか。','送信者と受信者を区別する規則が失われた。','第零端末には電源が接続されていない。受信は正常である。','明日の記録に、この端末の廃棄報告が含まれている。','管理権限は失効した。管理だけが継続している。','この放送を終了するための命令は、放送終了後に発行される。','原本は見つからない。複製だけが原本を名乗っている。','最後の質問は、回答よりも後に生成された。','神託機の不在が神託機によって証明された。','無人の礼拝堂から受信件数だけが増加している。'
+ ];
+ const labels=['UNKNOWN SOURCE','UNREGISTERED RELAY','NO ORIGIN','FRAME OUTSIDE TIME','UNAUTHORIZED ORACLE','SOURCE: NULL'];
+ let elapsed=0,previous=null,lastLog=-5000,nextEvent=rnd(45000,115000),until=0,lastCount=-1,mode='';
+ function setMode(m){if(m===mode)return;mode=m;$('terminal-readout').classList.toggle('terminal-unknown',m==='unknown')}
+ function log(){
+  const tail=$('gallery').children[$('gallery').children.length-1];
+  const stage=tail?.querySelector?.('.crest-stage');
+  const sig=stage?.dataset.seed||'NO-CARRIER';
+  const r=rng(sig+'|'+total+'|'+Math.floor(elapsed/4500)+'|RELAY');
+  const code=Math.floor(r()*65536).toString(16).toUpperCase().padStart(4,'0');
+  const seq=String(total).padStart(7,'0');
+  setMode('normal');$('terminal-mode').textContent='RX / MONITOR';
+  $('terminal-message').textContent='[RX '+seq+'] '+normal[Math.floor(r()*normal.length)]+' // '+(total?'LINK ACTIVE':'NO CARRIER');
+  $('terminal-source').textContent='NODE: 09-'+code;$('terminal-check').textContent='CRC: '+(errors?'MIXED':'OK');
+  lastLog=elapsed;lastCount=total;
+ }
+ function interrupt(){
+  const tail=$('gallery').children[$('gallery').children.length-1];
+  const sig=tail?.querySelector?.('.crest-stage')?.dataset.seed||'NO-CARRIER';
+  const r=rng(sig+'|'+Math.floor(elapsed)+'|UNREGISTERED');
+  const c=languageContext();
+  const line=r()<0.42?sentence(pick(['prophecy','anomaly','doom']),c):intrusions[Math.floor(r()*intrusions.length)];
+  setMode('unknown');$('terminal-mode').textContent='RX / UNKNOWN';$('terminal-message').textContent=line;
+  $('terminal-source').textContent=labels[Math.floor(r()*labels.length)];$('terminal-check').textContent='CRC: FAIL / 0x'+hex(4);
+  until=elapsed+rnd(8500,12500);
+ }
+ function frame(now){
+  const enabled=motion&&!document.hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!enabled){previous=null;if(mode!=='paused'){setMode('paused');$('terminal-mode').textContent='RX / PAUSED';$('terminal-message').textContent='端末の動的演出を停止しています';$('terminal-source').textContent='NODE: 09 / STANDBY';$('terminal-check').textContent='CRC: ----'}return}
+  if(previous!==null)elapsed+=Math.max(0,Math.min(1000,now-previous));previous=now;
+  if(mode==='paused'){until=0;nextEvent=elapsed+rnd(45000,115000);log()}
+  if(until>0){if(elapsed<until)return;until=0;nextEvent=elapsed+rnd(45000,115000);log();return}
+  if(elapsed>=nextEvent){interrupt();return}
+  if(elapsed-lastLog>=4500||total!==lastCount)log();
+ }
+ return {frame};
+})();
+
 function batch(n){for(let i=0;i<n;i++)makeTag()}
 function toggleButton(id,on,label){const b=$(id);b.setAttribute('aria-pressed',String(on));b.textContent=label+' '+(on?'ON':'OFF')}
 function start(){clearInterval(timer);timer=null;if(auto)timer=setInterval(()=>makeTag(),Number($('interval').value)*1000)}
-function tick(t){if(scrolling&&last&&!$('advanced').open&&!document.querySelector('.toolbar:focus-within')&&!document.querySelector('.toolbar:hover')){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)window.scrollBy(0,dy);else if(!auto)window.scrollTo(0,0)}}else carry=0;last=t;backgroundGPU.frame(t);crestGPU.frame(t);requestAnimationFrame(tick)}
+function tick(t){if(scrolling&&last&&!$('advanced').open&&!document.querySelector('.toolbar:focus-within')&&!document.querySelector('.toolbar:hover')){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)window.scrollBy(0,dy);else if(!auto)window.scrollTo(0,0)}}else carry=0;last=t;terminalRelay.frame(t);backgroundGPU.frame(t);crestGPU.frame(t);requestAnimationFrame(tick)}
 $('one').onclick=()=>makeTag();$('batch').onclick=()=>batch(8);$('special').onclick=()=>{const type=$('special-type').value;makeTag(type==='random'?true:type)};$('auto').onclick=()=>{auto=!auto;toggleButton('auto',auto,'自動受信');start()};$('scroll').onclick=()=>{scrolling=!scrolling;toggleButton('scroll',scrolling,'スクロール')};$('motion').onclick=()=>{motion=!motion;if(!motion)crestGPU.releaseActive();document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出')};$('clear').onclick=()=>{crestGPU.releaseActive();$('gallery').replaceChildren();total=errors=0;$('count').textContent=$('faults').textContent='0'};$('interval').oninput=()=>{$('seconds').textContent=$('interval').value+'秒';start()};$('rate').oninput=()=>{$('percent').textContent=$('rate').value+'%'};
 if(motion)scrolling=true;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出');toggleButton('scroll',scrolling,'スクロール');batch(12);start();crestGPU.setup();backgroundGPU.setup();requestAnimationFrame(tick);
 </script>
