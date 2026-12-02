@@ -165,16 +165,39 @@ html{scroll-padding-bottom:68px}
 .screen::after{opacity:.65}
 .no-motion #terminal-cursor{animation:none!important;opacity:.45}
 @media(prefers-reduced-motion:reduce){#terminal-cursor{animation:none!important;opacity:.45}}
+
+/* Retractable receiver controls. Fixed positioning avoids layout jumps when closing. */
+.control-dock{position:fixed;top:0;left:0;right:0;z-index:12;pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.control-dock .toolbar{position:relative;top:auto;width:100%;max-height:calc(100dvh - 42px);overflow:auto;pointer-events:auto;box-shadow:0 7px 20px #0008}
+.control-dock .toolbar[hidden]{display:none!important}
+.control-tab{pointer-events:auto;min-height:30px;border:1px solid #4b776b;border-top:0;border-radius:0 0 5px 5px;background:#0b1619f5;color:#a0d7c5;font:10px/1.3 ui-monospace,monospace;letter-spacing:.09em;padding:6px 18px;box-shadow:0 3px 9px #0007}
+.control-tab:hover{background:#14272b;color:#d3fff0}
+header{padding-top:49px}
+@media(max-width:760px){.control-dock .toolbar{max-height:calc(100dvh - 44px)}.control-tab{min-height:35px;padding-inline:20px}header{padding-top:54px}}
+/* A second, normally silent RF channel. The large ghost text is behind the cards;
+   the small receiver strip provides a legible view of the same signal. */
+.radio-ghost{position:fixed;left:0;right:0;top:var(--radio-y,42%);height:clamp(40px,8vw,100px);z-index:-1;overflow:hidden;pointer-events:none;display:none;white-space:nowrap;opacity:.42;color:#56857e;font:700 clamp(32px,6vw,78px)/1.2 ui-monospace,"Noto Sans CJK JP",monospace;letter-spacing:.08em;text-shadow:2px 0 #73405a}
+.radio-ghost span,.radio-window span{display:block;width:max-content;max-width:none;white-space:nowrap;will-change:transform}
+.radio-strip{position:fixed;bottom:var(--radio-bottom,51px);left:0;right:0;z-index:9;display:none;align-items:center;height:29px;overflow:hidden;pointer-events:none;background:#0a1316ee;border-top:1px solid #58766c50;color:#a6c4b7;font:11px/1.4 ui-monospace,"Noto Sans Mono CJK JP",monospace;box-shadow:0 -4px 14px #0005}
+.radio-strip.radio-active,.radio-ghost.radio-active{display:flex}
+.radio-label{flex:none;padding:0 9px;color:#d7a49d;font-size:9px;border-right:1px solid #6a666455;white-space:nowrap}
+.radio-window{min-width:0;flex:1;overflow:hidden}
+.radio-window span{color:#accdc2;letter-spacing:.06em;text-shadow:1px 0 #4b7775}
+.radio-strip::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,#0003 2px 3px);opacity:.35}
+.no-motion .radio-strip,.no-motion .radio-ghost{display:none!important}
+@media(prefers-reduced-motion:reduce){.radio-strip,.radio-ghost{display:none!important}}
 </style>
 </head>
 <body>
 <canvas id="bg-gl" class="bg-gl" aria-hidden="true"></canvas><div class="ambient-noise" aria-hidden="true"></div><div class="ambient-scan" aria-hidden="true"></div>
 <div class="terminal-backplane" aria-hidden="true"><div class="terminal-corner tl"></div><div class="terminal-corner tr"></div><div class="terminal-corner bl"></div><div class="terminal-corner br"></div><div class="terminal-side left"><span>PRN / RX BUS 09</span><span>UNMANNED RELAY</span><span>CHANNEL MONITOR</span></div><div class="terminal-side right"><span>ARCHIVE // READ ONLY</span><span>FRAME SYNC</span><span>ORIGIN UNVERIFIED</span></div><div class="terminal-watermark">RELAY STATION<br>09 / 77</div></div>
 <div class="terminal-readout" id="terminal-readout" aria-hidden="true"><div class="terminal-indicator"><i></i><span id="terminal-mode">RX / STANDBY</span></div><div class="terminal-line"><span id="terminal-message">搬送波を探索しています…</span><span id="terminal-cursor">▌</span></div><div class="terminal-meta"><span id="terminal-source">NODE: UNASSIGNED</span><span id="terminal-check">CRC: ----</span></div></div>
+<div class="radio-ghost" id="radio-ghost" aria-hidden="true"><span id="radio-ghost-text"></span></div>
+<div class="radio-strip" id="radio-strip" aria-hidden="true"><span class="radio-label" id="radio-label">RF / UNKNOWN</span><div class="radio-window" id="radio-window"><span id="radio-text"></span></div></div>
 <header><div class="eyebrow">PUBLIC REVELATION NETWORK // CH. 09 // UNAUTHORIZED RECEPTION</div><h1>終末<span>広報網</span></h1><p class="intro">電子短冊無限生成機 / 祈祷・行政命令・救済広告・未確認電文を受信中。<br>架空の世界観を表現する手続き型生成アートです。識別コードは装飾用です。</p></header>
-<nav class="toolbar" aria-label="生成設定">
+<div id="control-dock" class="control-dock"><nav class="toolbar" id="control-panel" aria-label="生成設定">
 <div class="primary-controls"><div class="controls receive-controls"><button id="one" class="receive-primary">受信 +1</button><button id="batch">受信 +8</button></div><div class="controls playback-controls"><button id="auto" aria-pressed="true">自動受信 ON</button><button id="scroll" aria-pressed="false">スクロール OFF</button><button id="motion" aria-pressed="true">演出 ON</button></div><div class="status"><span id="gpu-status" title="紋章描画方式">SVG / STATIC</span> · 受信 <strong id="count">0</strong> / 異常 <strong id="faults">0</strong> / 保持 48</div></div>
-<details class="advanced" id="advanced"><summary>特殊札・詳細設定</summary><div class="advanced-body"><div class="special-controls"><label for="special-type">特殊札</label><select id="special-type"><option value="random">異常札（ランダム）</option><option value="noise">ノイズ札</option><option value="hex">HEXダンプ札</option><option value="collapse">構文崩壊札</option><option value="doom">終末札</option><option value="misfortune">大凶札</option><option value="prophecy">不気味な予言札</option><option value="fortune">奇怪な幸運札</option></select><button id="special">特殊札を受信</button></div><div class="settings"><label class="setting">系統 <select id="mode"><option value="mixed">混線 / 全系統</option><option value="sign">終末看板</option><option value="ofuda">電子御札</option><option value="admin">中央広報</option><option value="wide">都市掲示</option></select></label><label class="setting">間隔 <input id="interval" type="range" min="1" max="8" value="3" step="1"><span id="seconds">3秒</span></label><label class="setting">異常率 <input id="rate" type="range" min="0" max="100" value="8" step="1"><span id="percent">8%</span></label><button id="clear" class="clear-control">札を消去</button></div></div></details></nav>
+<details class="advanced" id="advanced"><summary>特殊札・詳細設定</summary><div class="advanced-body"><div class="special-controls"><label for="special-type">特殊札</label><select id="special-type"><option value="random">異常札（ランダム）</option><option value="noise">ノイズ札</option><option value="hex">HEXダンプ札</option><option value="collapse">構文崩壊札</option><option value="doom">終末札</option><option value="misfortune">大凶札</option><option value="prophecy">不気味な予言札</option><option value="fortune">奇怪な幸運札</option></select><button id="special">特殊札を受信</button></div><div class="settings"><label class="setting">系統 <select id="mode"><option value="mixed">混線 / 全系統</option><option value="sign">終末看板</option><option value="ofuda">電子御札</option><option value="admin">中央広報</option><option value="wide">都市掲示</option></select></label><label class="setting">間隔 <input id="interval" type="range" min="1" max="8" value="3" step="1"><span id="seconds">3秒</span></label><label class="setting">異常率 <input id="rate" type="range" min="0" max="100" value="8" step="1"><span id="percent">8%</span></label><button id="clear" class="clear-control">札を消去</button></div></div></details></nav><button type="button" id="control-tab" class="control-tab" aria-controls="control-panel" aria-expanded="true" aria-label="設定パネルを開閉">▾ CONTROL / 設定</button></div>
 <main id="gallery" aria-label="受信した電子短冊"></main>
 <script>
 'use strict';
@@ -764,7 +787,7 @@ const crestGPU=(()=>{
   if(!ready||contextLost)return;
   if(!motion||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){if(active.size)releaseActive();status('WEBGL / PAUSED');return}
   if(now-lastFrame<FRAME_MS)return;lastFrame=now;if(startTime===null)startTime=now;
-  const top=Math.max(0,document.querySelector('.toolbar')?.getBoundingClientRect().bottom||0),t=((now-startTime)/1000)%3600,next=new Set();
+  const top=Math.max(0,$('control-dock').getBoundingClientRect().bottom||0),t=((now-startTime)/1000)%3600,next=new Set();
   let nc=0,ns=0;
   try{
    use(crestProgram);
@@ -962,11 +985,92 @@ const terminalRelay=(()=>{
  return {frame};
 })();
 
+
+/* The toolbar is a floating dock. Keep it available for touch and keyboard too. */
+const controlDock=(()=>{
+ const delay=7000;
+ let opened=true,lastUse=null,hover=false;
+ function show(now){
+  opened=true;lastUse=now??performance.now();
+  $('control-panel').hidden=false;$('control-panel').inert=false;
+  $('control-tab').setAttribute('aria-expanded','true');$('control-tab').textContent='▴ CONTROL / 設定を収納';
+ }
+ function close(){
+  if(!opened)return;
+  const panel=$('control-panel');
+  if(panel.contains(document.activeElement))$('control-tab').focus({preventScroll:true});
+  $('advanced').open=false;opened=false;panel.hidden=true;panel.inert=true;
+  $('control-tab').setAttribute('aria-expanded','false');$('control-tab').textContent='▾ CONTROL / 設定';
+ }
+ function keyboardBusy(){
+  const el=document.activeElement;
+  return !!el&&$('control-panel').contains(el)&&(el.matches(':focus-visible')||el.matches('input:not([type=range]),textarea,select[aria-expanded=true]'));
+ }
+ function setup(){
+  const dock=$('control-dock'),tab=$('control-tab'),panel=$('control-panel');
+  show();
+  dock.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){hover=true;show()}});
+  dock.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'||e.pointerType==='pen'){hover=false;lastUse=performance.now()}});
+  for(const event of ['pointerdown','input','change','keydown','focusin'])panel.addEventListener(event,()=>{lastUse=performance.now()});
+  document.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&e.clientY<=8&&!opened)show()},{passive:true});
+  tab.addEventListener('click',()=>{if(opened)close();else show()});
+  dock.addEventListener('keydown',e=>{if(e.key==='Escape'&&opened){e.preventDefault();close();tab.focus({preventScroll:true})}});
+ }
+ function frame(now){
+  if(lastUse===null)lastUse=now;
+  if(opened&&(hover||keyboardBusy())){lastUse=now;return}
+  if(opened&&now-lastUse>=delay)close();
+ }
+ function busy(){return opened&&(hover||keyboardBusy()||$('advanced').open)}
+ return {setup,frame,busy,show,close};
+})();
+
+/* Long-form anomalous radio packets. No external reception or real user data. */
+const radioRelay=(()=>{
+ const headers=['UNREGISTERED CARRIER','VOICE OF NULL','ARCHIVE OVERFLOW','ORACLE FRAME','UNMANNED TRANSMITTER','UNKNOWN MODULATION','FORBIDDEN CHANNEL','AFTER TERMINATION'];
+ const preambles=['この記録は、発行元の消失後に自動的に生成された。','受信した電文の時刻は、いずれも送信時刻より前であった。','第零中継局より、記録されていない放送の断片を受信した。','この文書の原本は存在しない。複製を作成した記録のみが残されている。','無人の通信施設から、以下の報告が周期的に送信されている。','旧規格の神託機から、未定義の符号列が復元された。','本放送は終了済みである。以下の内容は終了後の受信記録である。','記録の修正を試みたが、修正前の記録が修正後に生成された。'];
+ const tails=['以後、応答は観測されていない。','送信終了の符号は検出されなかった。','これ以上の復号は許可されていない。','原本の照合結果：原本なし。','次の受信時刻は定義されていない。','記録は保存された。保存先は存在しない。','この電文に対する応答が、既に受信されている。','以下、未復号領域。'];
+ let elapsed=0,previous=null,next=rnd(35000,85000),flight=null;
+ function packet(){
+  const c=languageContext(),tail=$('gallery').children[$('gallery').children.length-1],sig=tail?.querySelector?.('.crest-stage')?.dataset.seed||'NO-CARRIER';
+  const r=rng(sig+'|'+Math.floor(elapsed)+'|RF-LONG'),select=a=>a[Math.floor(r()*a.length)];
+  const fragments=[select(preambles),sentence('prophecy',c)+'。',sentence('anomaly',c)+'。',sentence(select(['doom','sign','admin','prophecy']),c)+'。',select(tails)];
+  return {head:select(headers),text:'【未確認電文 '+hex(4)+'-'+hex(4)+'】　'+fragments.join('　')+'　// '+garble()+' // EOT: NULL'};
+ }
+ function stop(){
+  flight=null;$('radio-strip').classList.remove('radio-active');$('radio-ghost').classList.remove('radio-active');
+ }
+ function begin(){
+  const p=packet();
+  $('radio-label').textContent='RF / '+p.head;$('radio-text').textContent=p.text;$('radio-ghost-text').textContent=p.text;
+  $('radio-ghost').style.setProperty('--radio-y',rnd(20,66)+'%');
+  $('radio-strip').classList.add('radio-active');$('radio-ghost').classList.add('radio-active');
+  const w=Math.max(1,$('radio-window').clientWidth),tw=Math.max(1,$('radio-text').scrollWidth);
+  const gw=Math.max(1,$('radio-ghost').clientWidth),gtw=Math.max(1,$('radio-ghost-text').scrollWidth);
+  const footer=$('terminal-readout');$('radio-strip').style.setProperty('--radio-bottom',(footer.getBoundingClientRect().height||51)+'px');
+  flight={start:elapsed,duration:Math.max(16000,(w+tw)/76*1000),w,tw,gw,gtw};
+  $('radio-text').style.transform='translate3d('+w+'px,0,0)';$('radio-ghost-text').style.transform='translate3d('+gw+'px,0,0)';
+ }
+ function frame(now){
+  if(!motion||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){
+   previous=null;if(flight){stop();next=elapsed+rnd(55000,125000)}return;
+  }
+  if(previous!==null)elapsed+=Math.max(0,Math.min(1000,now-previous));previous=now;
+  if(!flight){if(elapsed>=next)begin();else return}
+  const progress=Math.min(1,(elapsed-flight.start)/flight.duration);
+  const footer=$('terminal-readout');$('radio-strip').style.setProperty('--radio-bottom',(footer.getBoundingClientRect().height||51)+'px');
+  $('radio-text').style.transform='translate3d('+Math.round(flight.w-(flight.w+flight.tw)*progress)+'px,0,0)';
+  $('radio-ghost-text').style.transform='translate3d('+Math.round(flight.gw-(flight.gw+flight.gtw)*progress)+'px,0,0)';
+  if(progress>=1){stop();next=elapsed+rnd(55000,125000)}
+ }
+ return {frame,packet};
+})();
+
 function batch(n){for(let i=0;i<n;i++)makeTag()}
 function toggleButton(id,on,label){const b=$(id);b.setAttribute('aria-pressed',String(on));b.textContent=label+' '+(on?'ON':'OFF')}
 function start(){clearInterval(timer);timer=null;if(auto)timer=setInterval(()=>makeTag(),Number($('interval').value)*1000)}
-function tick(t){if(scrolling&&last&&!$('advanced').open&&!document.querySelector('.toolbar:focus-within')&&!document.querySelector('.toolbar:hover')){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)window.scrollBy(0,dy);else if(!auto)window.scrollTo(0,0)}}else carry=0;last=t;terminalRelay.frame(t);backgroundGPU.frame(t);crestGPU.frame(t);requestAnimationFrame(tick)}
+function tick(t){if(scrolling&&last&&!controlDock.busy()){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)window.scrollBy(0,dy);else if(!auto)window.scrollTo(0,0)}}else carry=0;last=t;controlDock.frame(t);radioRelay.frame(t);terminalRelay.frame(t);backgroundGPU.frame(t);crestGPU.frame(t);requestAnimationFrame(tick)}
 $('one').onclick=()=>makeTag();$('batch').onclick=()=>batch(8);$('special').onclick=()=>{const type=$('special-type').value;makeTag(type==='random'?true:type)};$('auto').onclick=()=>{auto=!auto;toggleButton('auto',auto,'自動受信');start()};$('scroll').onclick=()=>{scrolling=!scrolling;toggleButton('scroll',scrolling,'スクロール')};$('motion').onclick=()=>{motion=!motion;if(!motion)crestGPU.releaseActive();document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出')};$('clear').onclick=()=>{crestGPU.releaseActive();$('gallery').replaceChildren();total=errors=0;$('count').textContent=$('faults').textContent='0'};$('interval').oninput=()=>{$('seconds').textContent=$('interval').value+'秒';start()};$('rate').oninput=()=>{$('percent').textContent=$('rate').value+'%'};
-if(motion)scrolling=true;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出');toggleButton('scroll',scrolling,'スクロール');batch(12);start();crestGPU.setup();backgroundGPU.setup();requestAnimationFrame(tick);
+if(motion)scrolling=true;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出');toggleButton('scroll',scrolling,'スクロール');batch(12);start();controlDock.setup();crestGPU.setup();backgroundGPU.setup();requestAnimationFrame(tick);
 </script>
 </body></html>
