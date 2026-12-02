@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07080a">
+<title>NOOSPHERE // JULIA DOMINION</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
+:root{
+  --bg:#07080a;--panel:#0c1013;--panel2:#0a0e10;--line:#263239;--line2:#38454d;
+  --ink:#dde6de;--muted:#73828a;--teal:#89ffd7;--teal2:#5cc9f3;--amber:#ffd96d;
+  --red:#ff6464;--white:#f5f3e7;--glow:0 0 20px rgba(137,255,215,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 20%,#11171a 0,#07090b 40%,#040506 100%);color:var(--ink);font-family:'Zen Kaku Gothic New',system-ui,sans-serif}
+button,input,textarea{font:inherit}
+button{cursor:pointer;background:transparent;color:inherit;border:1px solid var(--line);border-radius:3px}
+button:hover,button:focus-visible{outline:none;border-color:var(--teal);color:var(--teal)}
+a{color:var(--teal)}
+::-webkit-scrollbar{width:6px;height:6px}::-webkit-scrollbar-thumb{background:#32414a}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.28;background:
+  repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.03) 3px 4px),
+  radial-gradient(circle at 15% 20%,rgba(92,201,243,.06),transparent 28%),
+  radial-gradient(circle at 80% 40%,rgba(255,217,109,.06),transparent 24%);
+}
+.top{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:rgba(5,8,10,.92);backdrop-filter:blur(10px);position:sticky;top:0;z-index:10}
+.brandwrap{display:flex;align-items:center;gap:14px;min-width:0}
+.mark{width:34px;height:34px;border:1px solid var(--teal);border-radius:50%;position:relative;box-shadow:0 0 22px rgba(137,255,215,.18)}
+.mark::before,.mark::after{content:'';position:absolute;border:1px solid var(--teal);border-radius:50%;opacity:.8}
+.mark::before{inset:5px 10px}.mark::after{inset:10px 4px}
+.brand{font-family:'Orbitron',sans-serif;letter-spacing:.22em;font-weight:800;font-size:20px;color:#ecfff6}
+.brandsub,.tiny{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.18em;color:var(--muted)}
+.topstats{display:flex;gap:20px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.topstats .chip{font-family:'Share Tech Mono',monospace;font-size:11px;padding:6px 8px;border:1px solid var(--line);background:rgba(11,15,18,.75)}
+.live{color:var(--teal)} .warn{color:var(--amber)} .danger{color:var(--red)}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 10px var(--teal);margin-right:7px;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{opacity:.32;transform:scale(.8)}}
+.layout{display:grid;grid-template-columns:230px minmax(0,1fr) 390px;min-height:calc(100vh - 72px)}
+.left{border-right:1px solid var(--line);padding:20px 15px;background:linear-gradient(180deg,rgba(10,13,16,.95),rgba(7,9,11,.98));display:flex;flex-direction:column;gap:18px}
+.panel{border:1px solid var(--line);background:rgba(11,16,20,.86);padding:14px;box-shadow:var(--glow)}
+.panel .label{font-family:'Share Tech Mono',monospace;color:var(--muted);font-size:10px;letter-spacing:.18em;margin-bottom:10px}
+.profile .id{font-family:'Orbitron',sans-serif;font-size:15px;letter-spacing:.14em;color:var(--teal)}
+.profile .sub{font-size:12px;color:var(--muted);line-height:1.7}
+.meter{height:4px;background:#1b252c;margin:10px 0 6px}.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));width:74%}
+.stack{display:grid;gap:7px}
+.stack button{text-align:left;padding:10px;border-color:transparent;background:rgba(255,255,255,.01)}
+.stack button.active{background:#10181c;border-color:#39525d;color:var(--teal)}
+.stack button span{float:right;color:var(--muted);font-size:10px}
+.newpost{padding:11px 10px;background:linear-gradient(90deg,#102821,#19210f);color:#ecfff6;border-color:#3a5c52;font-weight:700}
+.statuslist{font-family:'Share Tech Mono',monospace;font-size:11px;line-height:1.8;color:#b7c2c5}
+.statuslist b{font-weight:400;color:var(--amber)}
+.center{display:flex;flex-direction:column;min-width:0;background:
+  radial-gradient(circle at 50% 50%,rgba(16,35,43,.55),transparent 34%),
+  linear-gradient(180deg,#071014 0,#07090b 100%)}
+.centerhead{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 18px;border-bottom:1px solid rgba(56,69,77,.55)}
+.centerhead h1{margin:0;font-size:15px;font-weight:700;letter-spacing:.14em;font-family:'Orbitron',sans-serif;color:#f0f7f2}
+.centerhead .meta{display:flex;gap:6px;flex-wrap:wrap}
+.centerhead .meta .chip{font-family:'Share Tech Mono',monospace;font-size:10px;padding:6px 8px;border:1px solid var(--line);color:var(--muted)}
+.viewport{position:relative;min-height:430px;height:clamp(430px,calc(100vh - 330px),760px);overflow:hidden;touch-action:none}
+.viewport::before{content:'';position:absolute;inset:0;background:
+  linear-gradient(rgba(93,128,145,.08) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(93,128,145,.08) 1px,transparent 1px);
+  background-size:44px 44px;mask-image:radial-gradient(circle at 50% 50%,black 15%,transparent 80%);pointer-events:none}
+#glCanvas,#overlayCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#glCanvas{cursor:grab}#glCanvas.drag{cursor:grabbing}
+.hud{position:absolute;pointer-events:none;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.12em;color:#91a3aa;line-height:1.7}
+.hud b{font-weight:400;color:var(--teal)}
+.hud.tl{left:18px;top:16px}.hud.tr{right:18px;top:16px;text-align:right}.hud.bl{left:18px;bottom:18px}.hud.br{right:18px;bottom:18px}
+.controls{display:flex;gap:6px;pointer-events:auto}
+.controls button{width:34px;height:30px;background:rgba(8,14,18,.75)}
+.corners i{position:absolute;width:18px;height:18px;border-color:#4e6c78;opacity:.7;pointer-events:none}.corners .a{left:8px;top:8px;border-left:1px solid;border-top:1px solid}.corners .b{right:8px;top:8px;border-right:1px solid;border-top:1px solid}.corners .c{left:8px;bottom:8px;border-left:1px solid;border-bottom:1px solid}.corners .d{right:8px;bottom:8px;border-right:1px solid;border-bottom:1px solid}
+.seedbar{padding:11px 16px;border-top:1px solid rgba(56,69,77,.5);display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.seedbar .chip{padding:5px 7px;border:1px solid var(--line);background:rgba(10,15,18,.8)}
+.detail{margin:0 16px 16px;border:1px solid var(--line2);background:rgba(11,16,19,.9);padding:14px;min-height:110px;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.detail::before{content:'';position:absolute;left:0;top:0;width:58px;height:1px;background:var(--teal)}
+.detail h2{margin:5px 0 10px;font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--teal)}
+.detail p{margin:0;font-size:12px;line-height:1.7}.detail button{align-self:center;padding:9px 11px;color:var(--teal)}
+.right{display:flex;flex-direction:column;min-width:0;max-height:calc(100vh - 72px);border-left:1px solid var(--line);background:linear-gradient(180deg,rgba(10,14,17,.98),rgba(7,8,10,.98))}
+.rhead{padding:16px;border-bottom:1px solid var(--line)}
+.rhead .title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.rhead strong{font-family:'Orbitron',sans-serif;letter-spacing:.12em;color:#f3f8f5;font-size:14px}
+.search{display:flex;gap:6px}.search input{width:100%;min-width:0;background:#070b0d;border:1px solid var(--line);color:var(--ink);padding:9px 10px}.search input:focus{outline:none;border-color:var(--teal)}
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}.tabs button{padding:8px 6px;font-size:11px;line-height:1.2}.tabs button.active{background:#10181b;border-color:#44616c;color:var(--teal)}
+.feed{overflow:auto;flex:1;min-height:0}
+.post{padding:14px 14px 13px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .18s ease,box-shadow .18s ease}
+.post:hover{background:#10161a}.post.selected{background:#111a1f;box-shadow:inset 2px 0 0 var(--teal)}
+.phead{display:flex;align-items:flex-start;gap:10px}.avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border:1px solid #4d5660;background:repeating-linear-gradient(45deg,#14191d 0 2px,#0d1013 2px 4px);font-family:'Orbitron',sans-serif;color:var(--teal);font-size:13px}
+.pmeta{min-width:0;flex:1}.pmeta .name{font-size:12px;color:#f4f0d9;font-weight:700;letter-spacing:.03em;overflow-wrap:anywhere}.pmeta .idline{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.ptime{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap}
+.board{margin-top:10px;border:1px solid #8f7c39;background:#040404;box-shadow:0 0 0 1px rgba(255,217,109,.08) inset;padding:11px 12px 12px;position:relative;overflow:hidden}
+.board::before{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent 18%,transparent 82%,rgba(255,217,109,.02));pointer-events:none}
+.board .channel{font-family:'Share Tech Mono',monospace;color:#ffcf52;font-size:10px;letter-spacing:.16em;margin-bottom:8px}
+.board .headline{font-size:21px;font-weight:900;line-height:1.1;letter-spacing:.06em;color:#ffea8b;text-shadow:0 0 12px rgba(255,217,109,.18);word-break:break-word}
+.board .subline{margin-top:6px;font-size:12px;font-weight:700;color:#fff7d9;letter-spacing:.08em;word-break:break-word}
+.board .symbol{position:absolute;right:10px;top:8px;color:#ff6666;font-family:'Orbitron',sans-serif;font-size:16px;font-weight:800;opacity:.85}
+.post .body{margin:10px 0 8px;font-size:12px;line-height:1.72;color:#d7dfdf;word-break:break-word}
+.pfoot{display:flex;align-items:center;gap:12px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.pfoot .stat{display:inline-flex;gap:4px}.status{margin-left:auto;font-size:10px}
+.surveillance{color:var(--teal)} .censored{color:var(--amber)} .purged{color:var(--red)} .selflog{color:#cfb8ff}
+.system{padding:11px 15px;border-top:1px solid var(--line);font-family:'Share Tech Mono',monospace;font-size:10px;line-height:1.55;color:var(--muted)}
+.system b{color:var(--amber);font-weight:400}
+.bottom{display:flex;align-items:center;gap:15px;padding:8px 18px;border-top:1px solid var(--line);font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);background:#060809}
+.ticker{overflow:hidden;white-space:nowrap;flex:1}.ticker span{display:inline-block;animation:scroll 34s linear infinite;color:var(--amber)}
+@keyframes scroll{from{transform:translateX(28%)}to{transform:translateX(-100%)}}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.62);backdrop-filter:blur(5px);display:grid;place-items:center;padding:16px;z-index:20}
+.overlay[hidden]{display:none}
+.modal{width:min(540px,100%);background:#0c1013;border:1px solid #41616f;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;padding-bottom:12px;border-bottom:1px solid var(--line);font-family:'Orbitron',sans-serif;color:var(--teal);letter-spacing:.12em}
+.modal textarea{display:block;width:100%;min-height:120px;background:#070b0d;color:var(--ink);border:1px solid var(--line);padding:12px;resize:vertical;line-height:1.6}
+.modal textarea:focus{outline:none;border-color:var(--teal)}
+.modal .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.modal select,.modal input{background:#070b0d;border:1px solid var(--line);color:var(--ink);padding:9px 10px;width:100%}
+.modalfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.modalfoot button{padding:10px 12px;color:var(--teal)}
+.tip{position:absolute;z-index:5;padding:6px 8px;background:rgba(8,10,12,.95);border:1px solid var(--line);font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--teal);pointer-events:none}
+.tip[hidden]{display:none}
+.empty{padding:30px 16px;text-align:center;color:var(--muted)}
+@media (max-width:1220px){.layout{grid-template-columns:210px 1fr 340px}}
+@media (max-width:1000px){.layout{grid-template-columns:1fr}.left,.right{max-height:none}.left{border-right:0;border-bottom:1px solid var(--line)}.right{border-left:0;border-top:1px solid var(--line)}.center{order:-1}}
+
+/* TERMINAL LATTICE / archive state */
+#overlayCanvas{pointer-events:none}.viewport{background:radial-gradient(ellipse at center,#0b171b 0,#070d10 55%,#040709 100%)}
+.centerhead h1{font-size:14px}.tabs button{white-space:nowrap;font-size:10px;padding:8px 3px}.post[data-category="purged"] .board{border-color:#813433;background:#0a0304}.post[data-category="purged"] .headline{color:#ff625a;text-shadow:none}.post[data-category="purged"] .subline{color:#f4b0a5}.post[data-category="purged"] .channel{color:#ce6a61}
+body[data-tab="purged"]{--bg:#0b0506;--panel:#13090a;--panel2:#0f0809;--line:#482529;--line2:#713438;--teal:#ff756c;--teal2:#e16b64;--amber:#e1a087;--muted:#ad7774;--ink:#e9d5cf;--glow:none;background:#090405}
+body[data-tab="purged"] .top,body[data-tab="purged"] .left,body[data-tab="purged"] .right,body[data-tab="purged"] .center,body[data-tab="purged"] .bottom{background:#100709}
+body[data-tab="purged"] .viewport{background:radial-gradient(ellipse at center,#240b10 0,#0e0709 54%,#050304 100%)}body[data-tab="purged"] .panel,body[data-tab="purged"] .detail,body[data-tab="purged"] .rhead{background:#15090b}body[data-tab="purged"] .brand,body[data-tab="purged"] .centerhead h1,body[data-tab="purged"] .rhead strong{color:#ffc5b6}body[data-tab="purged"] .tabs button.active{border-color:#d34d49;background:#361013;color:#ff9286}body[data-tab="purged"] .post.selected{background:#241013}body[data-tab="purged"] .post:hover{background:#1c0b0e}body[data-tab="purged"] .chip,body[data-tab="purged"] .controls button{background:#180b0d}body[data-tab="purged"] .stack button.active{background:#281014;border-color:#733d3a}body[data-tab="purged"] .newpost{background:#291015;border-color:#743a3c;color:#ffb6a5}body[data-tab="purged"] .hud{color:#ad7774}body[data-tab="purged"] .corners i{border-color:#a94a48}body[data-tab="purged"] .ticker span{color:#ff8274}body[data-tab="purged"] .meter i{background:#b34240}
+#archiveWarning{display:none;font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:.12em;padding:9px 16px;color:#ff8b7d;background:repeating-linear-gradient(135deg,#290c10 0 9px,#210a0d 9px 18px);border-bottom:1px solid #773437}body[data-tab="purged"] #archiveWarning{display:block}
+@media(max-width:520px){.top{height:auto;min-height:72px;padding:12px;flex-wrap:wrap}.topstats{gap:5px;justify-content:flex-start}.viewport{min-height:370px;height:65vw}.brand{font-size:17px}.centerhead{flex-wrap:wrap}.hud{font-size:9px}.detail{grid-template-columns:1fr}.rhead{padding:12px}}
+
+
+/* State surveillance terminal / v1.2 */
+:root{--line:#303b39;--muted:#82948c;--teal:#a7e2ba;--amber:#e5bf64}
+.top{border-bottom:1px solid #636345;background:#090d0d}.brand{letter-spacing:.24em}.mark{border-radius:0;transform:rotate(45deg);width:29px;height:29px;margin:4px}.mark:after{inset:8px;border-radius:0}.mark:before{inset:3px;border-radius:50%}
+.stateband{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 20px;background:#211e12;border-bottom:1px solid #605132;color:#e4c47d;font-size:11px;font-weight:700;letter-spacing:.12em}.stateband span:last-child{font-family:'Share Tech Mono',monospace;font-size:10px;color:#a99a70;white-space:nowrap}.stateband .rec{color:#ff8271}
+.layout{min-height:calc(100vh - 105px)}.right{max-height:calc(100vh - 105px)}.left{gap:13px;padding-top:16px}.panel{box-shadow:none;border-radius:0}.panel .label{border-bottom:1px solid var(--line);padding-bottom:6px}.profile{border-left:2px solid #a08b56}.profile .sub{font-size:11px}.state-seal{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.16em;color:#c3a86d;border:1px solid #6e5d36;padding:8px;text-align:center;background:repeating-linear-gradient(135deg,#1a180f 0 5px,#0c0e0c 5px 10px)}.state-seal strong{display:block;font-family:'Zen Kaku Gothic New',sans-serif;font-size:12px;color:#e3d6aa;letter-spacing:.12em;margin-bottom:4px}.policyline{font-size:11px;line-height:1.7;color:#adad98;border-left:2px solid #b89b55;padding-left:8px}.rhead .title{align-items:flex-start}.rhead .title .tiny{max-width:110px;text-align:right}.feednotice{padding:7px 14px;background:#1b1b12;color:#c5b889;font-size:10px;border-bottom:1px solid #393628;letter-spacing:.06em}.board{border-color:#88783e}.pfoot .stat{color:#93a19a}.post .pname{letter-spacing:.08em}.viewport{min-height:430px;height:clamp(430px,calc(100vh - 330px),780px)}.viewport::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 5px,#00000011 5px 6px);z-index:1}.hud,.tip{z-index:3}.networkHint{position:absolute;left:50%;transform:translateX(-50%);bottom:12px;z-index:3;font-family:'Share Tech Mono','Zen Kaku Gothic New',monospace;font-size:10px;letter-spacing:.09em;color:#8ba49a;pointer-events:none;white-space:nowrap;background:#081111d9;padding:5px 8px;border:1px solid #35453e}.networkHint b{color:#d6c17c;font-weight:400}.controls button#networkView{width:auto;padding:0 8px;font-size:10px;letter-spacing:.08em}.controls button#networkView.active{border-color:var(--amber);color:var(--amber)}
+body[data-tab="purged"] .stateband{background:#2a080b;border-color:#7c292d;color:#ff8678}body[data-tab="purged"] .stateband span:last-child{color:#c06c64}body[data-tab="purged"] .state-seal{background:#200709;border-color:#763132;color:#ef8b7c}body[data-tab="purged"] .state-seal strong{color:#ffc4ac}body[data-tab="purged"] .feednotice{background:#260c0d;border-color:#6a2529;color:#f0a49b}body[data-tab="purged"] .networkHint{background:#1a080ad9;color:#d28d83;border-color:#713234}body[data-tab="purged"] .networkHint b{color:#ff9780}
+@media(max-width:1000px){.right{max-height:760px}.stateband{padding:6px 12px;letter-spacing:0}.stateband span:last-child{display:none}.networkHint{bottom:53px}.left{gap:10px}}@media(max-width:600px){.viewport{height:490px}.top{height:auto;min-height:72px;padding:12px;flex-wrap:wrap}.topstats{gap:5px;justify-content:flex-start}.centerhead{flex-wrap:wrap}.hud{font-size:9px}.networkHint{font-size:9px}.stateband{font-size:10px}}
+.sector-tag{font-family:'Share Tech Mono','Zen Kaku Gothic New',monospace;font-size:10px;letter-spacing:.06em;color:var(--sector-color);margin:8px 0 3px;padding:3px 6px;border-left:2px solid var(--sector-color);background:#10161b}
+body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;background:#1a0c10}
+.mesh-key{font-family:'Share Tech Mono',monospace;font-size:10px;display:flex;gap:12px;flex-wrap:wrap;margin:0 16px 10px;color:#81949a}.mesh-key span{white-space:nowrap}.mesh-key i{display:inline-block;width:7px;height:7px;margin-right:5px;border:1px solid currentColor}.mesh-key span:nth-child(1){color:#67c4ff}.mesh-key span:nth-child(2){color:#b5d878}.mesh-key span:nth-child(3){color:#eac570}.mesh-key span:nth-child(4){color:#f49f65}body[data-tab="purged"] .mesh-key span{color:#e47770}
+
+#homeSector{width:45px}.focus-banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);pointer-events:none;max-width:46%;text-align:center;font:10px 'Share Tech Mono',monospace;letter-spacing:.1em;color:#b9d5cd;background:#080d12dd;border:1px solid #344750;padding:5px 9px;z-index:2}.focus-banner strong{display:block;color:var(--teal);font:700 12px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.05em}.focus-banner[hidden]{display:none}body[data-tab="purged"] .focus-banner{border-color:#723237;color:#f49a85}body[data-tab="purged"] .focus-banner strong{color:#ff8275}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brandwrap">
+    <div class="mark"></div>
+    <div>
+      <div class="brand">NOOSPHERE</div>
+      <div class="brandsub">MINISTRY OF COLLECTIVE CONSCIOUSNESS / STATE INTRANET</div>
+    </div>
+  </div>
+  <div class="topstats">
+    <div class="chip live"><span class="dot"></span>STATE UPLINK / REC</div>
+    <div class="chip">MORPH SEED <span id="seedReadout">0x00000000</span></div>
+    <div class="chip warn">CENSOR INDEX <span id="censorIndex">73%</span></div>
+    <div class="chip danger">PURGE RISK <span id="purgeRisk">11%</span></div>
+  </div>
+</header>
+<div class="stateband"><span><span class="rec">●</span> 国家統合意識省・公認市民通信網　／　全通信は記録されます</span><span>DIRECTIVE 07-A &nbsp; // &nbsp; NO PRIVATE THOUGHT &nbsp; // &nbsp; FICTIONAL SIMULATION</span></div>
+
+<div class="layout">
+  <aside class="left">
+    <section class="panel profile">
+      <div class="label">CITIZEN IDENTIFICATION / 被監視者</div>
+      <div class="id">CITIZEN // S-0001</div>
+      <div class="sub">あなたの思想は国家の共有資産です。閲覧・発言・沈黙はすべて記録対象となります。</div>
+      <div class="meter"><i></i></div>
+      <div class="tiny">LOYALTY INDEX : 74.2% / SIMULATED</div>
+    </section>
+
+    <div class="state-seal"><strong>秩序・監視・救済</strong>UNITY THROUGH OBSERVATION</div>
+    <section class="panel">
+      <div class="label">監視局 / CONTROL ACCESS</div>
+      <div class="stack" id="modeStack">
+        <button class="active" data-mode="fractal">フラクタル監視球 <span>ACTIVE</span></button>
+        <button data-mode="mesh">再帰格子投影 <span>RENDER</span></button>
+        <button data-mode="orbits">記録軌道層 <span>TRACE</span></button>
+      </div>
+    </section>
+
+    <button class="newpost" id="newPostBtn">+ 自己記録を追加する</button>
+
+    <section class="panel statuslist">
+      <div class="label">LIVE STATUS</div>
+      <div>投稿ノード数 : <b id="nodeCount">0</b></div>
+      <div>受信中カテゴリ : <b id="tabStatus">全域</b></div>
+      <div>変形相位 : <b id="morphPhase">0.000</b></div>
+      <div>再帰深度 : <b id="depthReadout">05</b></div>
+      <div>球体密度 : <b id="densityReadout">0.000</b></div>
+      <div>GPU 状態 : <b id="gpuState">WEBGL</b></div><div>接続意識圏 : <b id="networkCount">01 / 13</b></div>
+    </section>
+
+    <section class="panel statuslist">
+      <div class="label">DIRECTIVE</div>
+      <div><b>監視対象</b> は行動予測に使用されます。</div>
+      <div><b>検閲対象</b> は表現圧縮プロトコルへ送られます。</div>
+      <div><b>粛清市民</b> は記録上のみ残留します。</div>
+      <div><b>自己記録</b> はフラクタル核に逆流します。</div>
+    </section>
+  </aside>
+
+  <main class="center">
+    <div class="centerhead">
+      <div>
+        <h1>JULIA COGNITIVE MESH / 第07監視圏</h1>
+        <div class="tiny">各意識圏は全域監視網に接続されています。ホイールで観測範囲を変更できます。</div>
+      </div>
+      <div class="meta">
+        <div class="chip">SEED SHIFT <span id="seedShift">0.000</span></div>
+        <div class="chip">CURRENT MODE <span id="viewModeLabel">FRACTAL</span></div>
+        <div class="chip">TARGET POST <span id="focusLabel">NONE</span></div>
+      </div>
+    </div>
+
+    <div id="archiveWarning">∅ ARCHIVE OF THE ERASED // 終末記録層 — 応答者なし</div>
+    <section class="viewport" id="viewport">
+      <canvas id="glCanvas" tabindex="0" aria-label="Fractal sphere visualization"></canvas>
+      <canvas id="overlayCanvas"></canvas><div class="focus-banner" id="focusBanner"><strong>中央思想統制局</strong>CORE / COMPLEX DYNAMICS</div>
+      <div class="tip" id="tip" hidden></div>
+      <div class="hud tl">NODEFIELD <b id="pointsLabel">0</b><br>LINES <b id="linesLabel">0</b><br>SEED <b id="hudSeed">0x00000000</b></div>
+      <div class="hud tr">ROT <b id="rotLabel">AUTO</b><br>ZOOM <b id="zoomLabel">1.00</b><br>RENDER <b id="renderLabel">FRACTAL</b></div>
+      <div class="hud bl">CATEGORY <b id="hudCategory">ALL</b><br>LAST SIGNAL <b id="lastSignalLabel">NONE</b><br>TRANSITION <b id="transitionLabel">0%</b></div>
+      <div class="hud br">
+        <div class="controls">
+          <button id="homeSector" title="中央思想統制局へ戻る">CORE</button><button id="networkView" title="広域監視網へ切り替え">MESH</button><button id="toggleAuto" aria-pressed="true">Ⅱ</button>
+          <button id="zoomOut">－</button>
+          <button id="zoomIn">＋</button>
+          <button id="resetView">↺</button>
+        </div>
+      </div>
+      <div class="networkHint" id="networkHint">LOCAL SECTOR / <b>ズームアウトで広域監視網</b></div><div class="corners"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
+    </section>
+
+    <div class="seedbar">
+      <div class="chip">POLYCENTRIC FRACTAL / 13 DOMAINS</div>
+      <div class="chip">ACTIVE SEED <span id="seedBarValue">0x00000000</span></div>
+      <div class="chip">TARGET MORPH <span id="targetMorph">0.000</span></div>
+      <div class="chip">CATEGORY BIAS <span id="biasValue">NEUTRAL</span></div>
+    </div>
+
+    <div class="mesh-key"><span><i></i>MENGER / 空洞格子</span><span><i></i>TETRA / 四面体</span><span><i></i>ROSETTE / 再帰環</span><span><i></i>DENDRITE / 分岐結晶</span></div>
+    <section class="detail" id="detailCard">
+      <div>
+        <div class="tiny">NO SELECTION</div>
+        <h2>観測する投稿を選択してください</h2>
+        <p>右側の投稿、または球体上の信号ノードを選択すると、その投稿に対応した局所的なシード変形を適用します。</p>
+      </div>
+      <button id="focusMorph">選択投稿で再変形</button>
+    </section>
+  </main>
+
+  <aside class="right">
+    <div class="rhead">
+      <div class="title"><strong>公認市民通信 / FEED</strong><span class="tiny">監視官承認済 / LIVE</span></div>
+      <div class="search"><input id="searchInput" placeholder="投稿内容 / ID / チャンネルを検索"></div>
+      <div class="tabs" id="tabs">
+        <button class="active" data-tab="all">全域</button>
+        <button data-tab="surveillance">監視対象</button>
+        <button data-tab="censored">検閲対象</button>
+        <button data-tab="purged">粛清市民</button>
+        <button data-tab="selflog">自己記録</button>
+      </div>
+    </div>
+    <div class="feednotice" id="feedNotice">閲覧権限：市民級 07　｜　非承認の思想は記録から除外されます。</div><div class="feed" id="feed"></div>
+    <div class="system" id="systemBox"><b>SYS //</b> 投稿が到着するたび、再帰球は新しい幾何学を学習します。</div>
+  </aside>
+</div>
+
+<footer class="bottom">
+  <div>NOOSPHERE / INDEX-07 / TERMINAL PUBLICITY</div>
+  <div class="ticker"><span id="tickerText">監視は救済である // 検閲は浄化である // 粛清は沈黙である // 自己記録は逆流する祈りである //</span></div>
+</footer>
+
+<div class="overlay" id="composeOverlay" hidden>
+  <div class="modal">
+    <div class="modalhead">SELF LOG ENTRY <button id="closeCompose">閉じる</button></div>
+    <textarea id="composeText" placeholder="ここに自己記録を記述してください。例: 神の眼はログを残し、眠りの中でも私の名前を検索している。"></textarea>
+    <div class="row">
+      <input id="composeHeadline" placeholder="見出し (例: 神の眼は眠らない)">
+      <select id="composeCategory">
+        <option value="selflog">自己記録</option>
+        <option value="surveillance">監視対象</option>
+        <option value="censored">検閲対象</option>
+        <option value="purged">粛清市民</option>
+      </select>
+    </div>
+    <div class="modalfoot">
+      <div class="tiny">投稿はローカルに保存され、即座に球体シードへ反映されます。</div>
+      <button id="submitCompose">記録を送信する</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(()=>{
+  'use strict';
+  const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+  const TAU=Math.PI*2;
+  const CAT_INFO={
+    surveillance:{label:'監視対象', cls:'surveillance', color:[0.41,0.96,0.83], accent:'#89ffd7', symbol:'✚', avatar:'監'},
+    censored:{label:'検閲対象', cls:'censored', color:[1.00,0.86,0.45], accent:'#ffd96d', symbol:'△', avatar:'検'},
+    purged:{label:'粛清市民', cls:'purged', color:[1.00,0.44,0.44], accent:'#ff6464', symbol:'∅', avatar:'粛'},
+    selflog:{label:'自己記録', cls:'selflog', color:[0.80,0.72,1.00], accent:'#cfb8ff', symbol:'◎', avatar:'記'}
+  };
+  const storageKey='noosphere_seed_sphere_posts_v1';
+  const storageOK=(()=>{try{localStorage.setItem('__n_test','1');localStorage.removeItem('__n_test');return true}catch(e){return false}})();
+  const randSeed=s=>()=>((s=Math.imul(1664525,s)+1013904223)>>>0)/4294967296;
+  const hash=str=>{let h=2166136261>>>0;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const lerp=(a,b,t)=>a+(b-a)*t;
+  const smooth=t=>t*t*(3-2*t);
+  const id=(prefix,n)=>`${prefix}-${String(n).padStart(3,'0')}`;
+  const DOMAINS=[
+    {name:'中央思想統制局',code:'CORE',shape:'LATTICE',color:'#91dbca',org:['国家統合意識省','中央規範演算局','大統領命令伝達機構','公認市民審査会'],subjects:['思想の私有','自由意志の申告','国家への沈黙','予測と現実の不一致'],places:['中央広場','第零庁舎','国民審議端末']},
+    {name:'予測治安圏',code:'PRED',shape:'MENGER',color:'#67c4ff',org:['未来犯罪予防局','未遂思想監査庁','予測判決委員会','第九保安演算群'],subjects:['まだ起きていない違反','将来の発言','未実行の選択','予測不能な行動'],places:['予測法廷','第九監視塔','未遂記録庫']},
+    {name:'居住管理圏',code:'HAB',shape:'TETRA',color:'#b5d878',org:['国民居住割当局','隣人相互観測会','睡眠許可配給所','戸籍同期協議会'],subjects:['夜間の私語','未登録の同居者','睡眠中の移動','窓辺での祈り'],places:['第11居住区','集合住宅の廊下','配給所']},
+    {name:'公認信仰圏',code:'FAITH',shape:'ROSETTE',color:'#eac570',org:['電子福音中央教区','国営救済聖務院','七印認証教団','罪状照合修道会'],subjects:['認可なき祈り','署名なき啓示','電子的原罪','救済の失効'],places:['電子礼拝堂','聖別サーバー','第七伝道塔']},
+    {name:'生産適合圏',code:'WORK',shape:'DENDRITE',color:'#f49f65',org:['生産性救済機構','余暇削減委員会','国営労働適合院','第19勤労奉仕会'],subjects:['無益な余暇','非生産的な夢','休息の超過','労働への疑念'],places:['夜間工場','勤労者宿舎','生産指数掲示板']},
+    {name:'記憶保管圏',code:'MEM',shape:'MENGER',color:'#b3a3ff',org:['国立記憶修正院','過去整合性局','国民回想保管庫','歴史再同期委員会'],subjects:['公認史にない記憶','存在しない家族','修正前の写真','旧時代の地名'],places:['地下記憶庫','過去照合室','第六文書館']},
+    {name:'言語検閲圏',code:'LEX',shape:'TETRA',color:'#5de2d1',org:['比喩圧縮公社','言語衛生局','語彙純化委員会','沈黙品質監査院'],subjects:['未承認の比喩','曖昧な文末','禁止された形容詞','意味の分岐'],places:['語彙配給端末','検閲中継所','言語審査室']},
+    {name:'終末保管圏',code:'NULL',shape:'DENDRITE',color:'#ff696d',org:['消失市民保管局','第零葬送演算機','無名者通信残響','最終審判記録院'],subjects:['消去済みの氏名','死者の未読通知','終末の記憶','回収不能な信号'],places:['無人放送塔','永久凍結領域','閉鎖された墓標端末']},
+    {name:'隔離観測圏',code:'ISO',shape:'MENGER',color:'#e78cac',org:['第41隔離管理庁','異常認知観測室','例外存在調整会','無応答者審査班'],subjects:['認知の不一致','分類不能な人格','反復する夢','規範外の感情'],places:['隔離棟の窓','閉鎖観測室','再教育待機所']},
+    {name:'伝道中継圏',code:'GOSP',shape:'ROSETTE',color:'#ffd989',org:['国営終末放送協会','中央啓示中継局','ネオン十字巡回団','毎朝悔改放送室'],subjects:['最後の福音','放送への不服従','受信されない祈り','定時告白'],places:['都市広告塔','公認礼拝回線','無人放送室']},
+    {name:'未承認信号域',code:'GHOST',shape:'DENDRITE',color:'#d5a1fb',org:['灰色回線の無名者','地下記憶保存会','非公認残響機構','零番目の受信者'],subjects:['削除を免れた記録','非公認の名前','匿名の救難信号','検閲前の文章'],places:['旧地下鉄端末','廃棄回線','認可区域の境界']},
+    {name:'旧都市記録圏',code:'OLD',shape:'TETRA',color:'#89a5e8',org:['旧都市残存放送局','失効戸籍の保管人','旧暦復元会','廃棄行政端末群'],subjects:['失われた暦','廃止前の地図','古い市民証','忘れられた祝日'],places:['封鎖駅','旧市役所','廃墟の公衆端末']},
+    {name:'境界観測圏',code:'EDGE',shape:'ROSETTE',color:'#c6e0ad',org:['外縁電波観測院','国境意識検疫局','未知信号鑑定会','第十二境界監察所'],subjects:['外部からの応答','未分類の電波','境界を越えた記憶','発信者のない問い'],places:['境界アンテナ','電波検疫所','外縁観測塔']}
+  ];
+  const JP_CH=['救済','監視','記録','審判','沈黙','浄化','再帰','主','検索','忘却','自己','回路','福音','署名'];
+  const SCRIPT={
+    surveillance:{heads:['国家の眼はあなたを愛する','沈黙も国家への報告である','神の眼は眠らない','自由は認可の内にある','今日も正しく観測されよ','逃れられぬ眼を愛せよ','幸福を国家に証明せよ','明日の罪を今日告白せよ'],subs:['忠誠は毎日更新される','あなたは常に保護対象である','観測されぬ者に明日はない','認可番号のない祈りは禁止','思想の私有を禁ず'],channels:['✚ DIRECTIVE','✚ GOSPEL','◎ PUBLIC NOTICE','▣ LOYALTY REPORT'],verbs:['を再審査対象に指定しました','の申告義務を更新しました','を市民適合指数へ反映します','に関する認可を一時停止しました'],tails:['自発的な申告は、国家への愛の証明とみなされます。','この通知への無反応も承認として記録されます。','判決に対する同意は既に登録されています。','なお、不安は保護の不足ではなく忠誠の不足です。']},
+    censored:{heads:['自由意志を返納せよ','言葉はあなたのものではない','主の署名を疑うな','真実は承認後に存在する','余分な意味を削除せよ','沈黙せよ、救済は近い','許可されない記憶を捨てよ','答えは最初から決まっている'],subs:['未承認の比喩を検出','削除前の内容は閲覧不能','修正履歴の閲覧は禁止','原文は国家資産へ移管された','異常な意味の分岐を検出'],channels:['△ FILTER GATE','△ REDACTED','▣ SEMANTIC AUDIT','△ REVISION ORDER'],verbs:['に関する文書が自動修正されました','に対応する語句が辞書から消えました','を含む発言が████へ変換されました','に関連する照会が保留されました'],tails:['修正により文章の意味は保持されたと報告されています。','異議申立ての記録も同時に非公開となりました。','以前の文章を覚えている場合は再教育端末へ。','削除された箇所は当初から存在しなかったものとします。']},
+    purged:{heads:['審判の後に朝は来ない','あなたの名は存在しなかった','死者の回線は閉じていない','最後の市民を記憶せよ','天は沈黙した','救済は既に終了した','存在証明は失効した','私の声だけが残っている'],subs:['この識別番号は復元不能','最終審判 / 永久凍結','応答者は存在しない','忘却された者の残響','最後の通知は未読のまま'],channels:['∅ LAST JUDGEMENT','∅ DEAD CHANNEL','∅ TERMINAL ARCHIVE','∅ LOST CARRIER'],verbs:['に関する最後の信号が再生されました','の記録だけが復旧不能のまま残っています','を照合する端末から応答がありません','に関連する市民番号は永久失効しました'],tails:['それでも、受信側は返答を待ち続けています。','この通信を読んだ者の名前は記録に残りません。','最終放送の後、街の時計は動いていません。','消されたはずの回線から、今も既読が返ってきます。']},
+    selflog:{heads:['私はまだ消えていない','私は検索欄に祈った','私の記憶は私のものか','夢にも市民番号があった','誰が私の沈黙を読むのか','私の名前を覚えていて','私の祈りは誰のものか','昨日の私が返信した'],subs:['自己記録は球体へ逆流する','非公開と表示されている','この告白は自動生成ではない','閲覧者は不明','私は私であるはずだった'],channels:['◎ PRIVATE LOG','◎ MEMORY ECHO','◎ UNREAD DRAFT','◎ PERSONAL ARCHIVE'],verbs:['のことを思い出した','について誰かに尋ねたかった','の記録を見つけた','について夢の中で質問された'],tails:['だが、送信前に返答が表示されていた。','誰にも話していないのに、既に履歴が残っている。','昨日の私が同じことを書いていた。','この文章も私が書いたものなのだろうか。']}
+  };
+  const SYSTEM_MESSAGES=['新規投稿が球状ネットワークへ流入。','組織間の認可署名を照合中。','検閲圧が上昇中。不要な自由意志を圧縮します。','失効済み回線から再送を受信。','非公認の幾何学を検出。','通信記録の欠落を国家承認済みとして処理。'];
+
+  let focusSector=0, focusFilter=null, cameraFlight=null, hoverSector=null;
+  let posts=[], currentTab='all', query='', selectedId=null, autoTimer=null, autoRotate=true, morphPulse=0, drag=null, hoverNode=null;
+
+  function fmtSeed(n){return '0x'+(n>>>0).toString(16).padStart(8,'0').toUpperCase()}
+  function nowTime(){const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
+  function randomOf(arr,r){return arr[Math.floor(r()*arr.length)]}
+  function genPost(category='surveillance', manual={}){
+    const r=randSeed(hash((manual.headline||'')+(manual.body||'')+Date.now()+Math.random()));
+    const cat=category, pool=cat==='purged'?[5,7,7,8,10,11]:cat==='censored'?[0,1,5,6,6,8,10,12]:cat==='selflog'?[2,4,5,8,10,11,12]:[0,1,2,3,4,6,9,12];
+    const sector=manual.sector??(manual.user?0:randomOf(pool,r));
+    const domain=DOMAINS[sector], script=SCRIPT[cat], subject=randomOf(domain.subjects,r), place=randomOf(domain.places,r), serial=String(1000+Math.floor(r()*9000)), prefix={surveillance:'SUR',censored:'CNS',purged:'PRG',selflog:'SLF'}[cat];
+    const org=randomOf(domain.org,r), headline=manual.headline||(r()<.24?({surveillance:subject+'を申告せよ',censored:subject+'は認可されない',purged:subject+'だけが残った',selflog:subject+'を忘れたくない'}[cat]):randomOf(script.heads,r));
+    const subline=manual.subline||randomOf(script.subs,r), idv=id(prefix,Math.floor(r()*900)+100);
+    const reference=({surveillance:'指令',censored:'修正命令',purged:'失効記録',selflog:'断片'}[cat])+' '+domain.code+'-'+serial;
+    const lead=cat==='selflog'?place+'で、'+subject+randomOf(script.verbs,r)+'。':cat==='purged'?place+'より、'+subject+randomOf(script.verbs,r)+'。':place+'において、'+subject+randomOf(script.verbs,r)+'。';
+    const body=manual.body||lead+randomOf(script.tails,r)+' ['+reference+']';
+    const user=manual.user||(cat==='selflog'?(r()<.65?'市民 '+domain.code+'-'+serial:org+'・匿名記録'):cat==='purged'&&r()<.45?'[失効] '+org:org+(r()<.28?' / 第'+(1+Math.floor(r()*24))+'班':''));
+    const signalSeed=hash(cat+headline+subline+body+idv+user+sector);
+    return {uid:'P'+Date.now().toString(36)+Math.random().toString(36).slice(2,9),signalSeed,sector,category:cat,user,nodeId:idv,channel:manual.channel||randomOf(script.channels,r)+' / '+domain.code,headline,subline,body,time:nowTime(),tone:[randomOf(JP_CH,r),randomOf(JP_CH,r)],likes:Math.floor(r()*480),echoes:Math.floor(r()*90),manual:!!manual.user,status:cat==='purged'?'ARCHIVED':cat==='censored'?'FILTERED':cat==='selflog'?'PRIVATE':'VISIBLE'};
+  }
+  function sectorOf(p){return Number.isInteger(p.sector)&&DOMAINS[p.sector]?p.sector:0;}
+
+  function starterPosts(){
+    return [
+      genPost('surveillance',{headline:'神の眼は眠らない',subline:'罪はログに残る',body:'夜半、広場の看板は市民の顔を順番に照らし、誰がまだ悔いていないかを黄色い文字で示した。'}),
+      genPost('censored',{headline:'自由意志を返納せよ',subline:'未承認の比喩を検出',body:'今朝のニュースでは、比喩表現の過剰使用が不穏な兆候として通達された。人々は直喩だけを持って働きに出た。'}),
+      genPost('purged',{headline:'私はここにいた',subline:'識別番号を覚えていてください',body:'削除されたはずの市民が、誰も触れられない広告塔の裏側へ信号だけを残している。'}),
+      genPost('selflog',{headline:'私は検索欄に祈った',subline:'返答は自己の輪郭だった',body:'眠れないので自己記録を書いた。送信と同時に球体の内側に新しい小部屋が一つ増えた気がした。'})
+    ];
+  }
+  function loadPosts(){
+    let loaded=[];
+    if(storageOK){try{loaded=JSON.parse(localStorage.getItem(storageKey)||'[]')||[]}catch(e){loaded=[]}}
+    posts=[...starterPosts(),...DOMAINS.flatMap((d,i)=>i?[genPost(i===7?'purged':i===6?'censored':i===10?'selflog':'surveillance',{sector:i}),genPost('purged',{sector:i}),genPost('censored',{sector:i}),genPost('selflog',{sector:i})]:[]),...Object.keys(CAT_INFO).map(cat=>genPost(cat,{sector:0})),...loaded.filter(p=>p&&CAT_INFO[p.category])].slice(-100).reverse();
+    if(!posts.length)posts=starterPosts().reverse();
+    selectedId=posts[0]?.uid||null;
+  }
+  function saveUserPosts(){
+    if(!storageOK)return;
+    const own=posts.filter(p=>p.manual===true || (p.manual===undefined && p.user==='自己記録端末')).slice(0,40);
+    try{localStorage.setItem(storageKey, JSON.stringify(own.reverse()));}catch(e){console.warn('Archive storage unavailable',e);}
+  }
+
+  const feed=$('#feed');
+  function visiblePosts(){
+    return posts.filter(p=> (focusFilter===null||sectorOf(p)===focusFilter) && (currentTab==='all'||p.category===currentTab) && (!query || [p.user,p.nodeId,p.channel,p.headline,p.subline,p.body,DOMAINS[sectorOf(p)].name].join(' ').toLowerCase().includes(query.toLowerCase())) );
+  }
+  function renderFeed(){
+    const list=visiblePosts();
+    $('#nodeCount').textContent=String(list.length);
+    $('#tabStatus').textContent=currentTab==='all'?'全域':CAT_INFO[currentTab].label;
+    $('#hudCategory').textContent=currentTab==='all'?'ALL':CAT_INFO[currentTab].label;
+    if(!list.length){feed.innerHTML='<div class="empty">該当する投稿がありません。</div>';return}
+    feed.innerHTML=list.map(p=>{
+      const cat=CAT_INFO[p.category];
+      return `<article class="post ${selectedId===p.uid?'selected':''}" data-category="${p.category}" data-id="${p.uid}">
+        <div class="phead">
+          <div class="avatar" style="color:${cat.accent};border-color:${cat.accent}55">${cat.avatar}</div>
+          <div class="pmeta">
+            <div class="name">${escapeHtml(p.user)}</div>
+            <div class="idline">${escapeHtml(p.nodeId)} // ${escapeHtml(CAT_INFO[p.category].label)} // ${escapeHtml(p.channel)}</div>
+          </div>
+          <div class="ptime">${p.time}</div>
+        </div>
+        <div class="sector-tag" style="--sector-color:${DOMAINS[sectorOf(p)].color}">◆ ${escapeHtml(DOMAINS[sectorOf(p)].name)} / ${DOMAINS[sectorOf(p)].shape}</div>
+        <div class="board">
+          <div class="symbol">${cat.symbol}</div>
+          <div class="channel">${escapeHtml(p.channel)}</div>
+          <div class="headline">${escapeHtml(p.headline)}</div>
+          <div class="subline">${escapeHtml(p.subline)}</div>
+        </div>
+        <div class="body">${escapeHtml(p.body)}</div>
+        <div class="pfoot">
+          <span class="stat">適合 ${p.likes}</span>
+          <span class="stat">記録 ${p.echoes}</span>
+          <span class="status ${cat.cls}">${p.status}</span>
+        </div>
+      </article>`;
+    }).join('');
+    $$('.post').forEach(el=>el.addEventListener('click',()=>selectPost(el.dataset.id,true)));
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+  function selectPost(uid, morph=false){
+    const post=posts.find(p=>p.uid===uid); if(!post)return;
+    selectedId=uid; renderFeed(); updateDetail(post); if(morph) {fractal.absorbSeed(post.signalSeed, post.category, post); retuneSector(post);}
+    $('#focusLabel').textContent=post.nodeId;
+  }
+  function updateDetail(post){
+    const cat=CAT_INFO[post.category];
+    $('#detailCard').innerHTML=`<div>
+      <div class="tiny">${escapeHtml(post.nodeId)} // ${escapeHtml(cat.label)} // ${escapeHtml(DOMAINS[sectorOf(post)].name)}</div>
+      <h2>${escapeHtml(post.headline)}</h2>
+      <p>${escapeHtml(post.body)}<br><br><span class="tiny">${escapeHtml(post.subline)}</span></p>
+    </div>
+    <button id="focusMorph">この投稿で再変形</button>`;
+    $('#focusMorph').onclick=()=>{fractal.absorbSeed(post.signalSeed, post.category, post);retuneSector(post);};
+  }
+
+  function addPost(post,{prepend=true,morph=true,save=true}={}){
+    if(prepend) posts.unshift(post); else posts.push(post);
+    posts=posts.slice(0,180);
+    if(save && post.user==='自己記録端末') saveUserPosts();
+    $('#lastSignalLabel').textContent=post.nodeId;
+    $('#systemBox').innerHTML=`<b>SYS //</b> ${SYSTEM_MESSAGES[Math.floor(Math.random()*SYSTEM_MESSAGES.length)]} <span class="${CAT_INFO[post.category].cls}">${CAT_INFO[post.category].label}</span> / ${escapeHtml(post.nodeId)}`;
+    renderFeed();
+    if(save || !posts.some(p=>p.uid===selectedId)) { if(visiblePosts().includes(post))selectPost(post.uid,false); }
+    if(morph) {fractal.absorbSeed(post.signalSeed, post.category, post); retuneSector(post);}
+  }
+
+  function scheduleAuto(){clearTimeout(autoTimer); autoTimer=setTimeout(()=>{const cats=['surveillance','surveillance','censored','purged','selflog']; addPost(genPost(cats[Math.floor(Math.random()*cats.length)]),{save:false}); scheduleAuto();}, 5200 + Math.random()*5200)}
+
+  $$('#tabs button').forEach(btn=>btn.addEventListener('click',()=>{currentTab=btn.dataset.tab; document.body.dataset.tab=currentTab; $('#feedNotice').textContent=currentTab==='purged'?'閲覧権限：終末記録層　｜　対象者は永久に通信権を失いました。':'閲覧権限：市民級 07　｜　非承認の思想は記録から除外されます。'; $$('#tabs button').forEach(b=>b.classList.toggle('active',b===btn)); $('#tickerText').textContent=currentTab==='purged'?'最終審判 // 応答なし // 削除された市民の記録を再送中 // 朝は来ない //':'監視は救済である // 検閲は浄化である // 粛清は沈黙である // 自己記録は逆流する祈りである //'; renderFeed(); const p=visiblePosts()[0]; if(p)selectPost(p.uid,true)}));
+  $('#searchInput').addEventListener('input',e=>{query=e.target.value.trim(); renderFeed()});
+  $('#newPostBtn').onclick=()=>$('#composeOverlay').hidden=false;
+  $('#closeCompose').onclick=()=>$('#composeOverlay').hidden=true;
+  $('#composeOverlay').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.hidden=true});
+  $('#submitCompose').onclick=()=>{
+    const body=$('#composeText').value.trim(); if(!body)return;
+    const headline=$('#composeHeadline').value.trim() || '私はまだ消えていない';
+    const category=$('#composeCategory').value;
+    const p=genPost(category,{user:'自己記録端末',headline,subline:'自己記録は球体へ逆流する',body});
+    addPost(p,{save:true});
+    $('#composeText').value=''; $('#composeHeadline').value=''; $('#composeOverlay').hidden=true;
+  };
+
+  // --- FRACTAL ENGINE / deterministic topology, GPU morphing ---
+  const glCanvas=$('#glCanvas'), overlay=$('#overlayCanvas'), tip=$('#tip'), octx=overlay.getContext('2d');
+  let gl=null, program=null, buffers=null, width=1,height=1,dpr=1,yaw=-.48,pitch=.23,zoom=1,renderMode='fractal',nodes2D=[],clock=0;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced) autoRotate=false;
+  const add=(a,b)=>a.map((x,i)=>x+b[i]), mul=(a,k)=>a.map(x=>x*k), sub=(a,b)=>a.map((x,i)=>x-b[i]), mix=(a,b,k)=>a.map((x,i)=>lerp(x,b[i],k));
+  const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), norm=a=>mul(a,1/(Math.hypot(...a)||1)), cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const phi=(1+Math.sqrt(5))/2, ico=[];
+  for(const a of [-1,1])for(const b of [-phi,phi])ico.push(norm([0,a,b]),norm([a,b,0]),norm([b,0,a]));
+  const edges=[],faces=[]; const adjacent=(a,b)=>dot(ico[a],ico[b])>.44 && dot(ico[a],ico[b])<.46;
+  for(let a=0;a<12;a++)for(let b=a+1;b<12;b++)if(adjacent(a,b)){edges.push([a,b]);for(let c=b+1;c<12;c++)if(adjacent(a,c)&&adjacent(b,c))faces.push([a,b,c]);}
+  function basis(d){const u=norm(cross(d,Math.abs(d[1])>.94?[1,0,0]:[0,1,0]));return [u,cross(d,u)]}
+  // Inverse iteration of z -> z²+c samples the Julia boundary. Multiple inclined
+  // sections give a volumetric, dark filament sculpture rather than a luminous ball.
+  function juliaField(seed,index,L,P,LM,PM){
+    const rng=randSeed(seed||1), presets=[[-.745,.113],[-.80,.156],[-.12,.74],[.285,.01],[-.54,.54],[-.39,.59],[-.70,.27]];
+    const preset=presets[index%presets.length], cr=preset[0]+(rng()-.5)*.028, ci=preset[1]+(rng()-.5)*.036;
+    const planes=index===0?5:3, count=index===0?4096:2048, phase=rng()*TAU;
+    for(let layer=0;layer<planes;layer++){
+      const turn=layer===0?0:layer*Math.PI/planes, tilt=layer===0?0:.36*Math.sin(layer*2.1+index), ca=Math.cos(turn),sa=Math.sin(turn),ct=Math.cos(tilt),st=Math.sin(tilt);
+      const rand=randSeed((0x9e3779b9+index*9031+layer*2719)>>>0);let x=.1,y=.2;
+      for(let j=-40;j<count;j++){
+        const a=x-cr,b=y-ci,rr=Math.hypot(a,b),sgn=rand()<.5?-1:1;
+        x=sgn*Math.sqrt(Math.max(0,(rr+a)*.5));y=sgn*(b<0?-1:1)*Math.sqrt(Math.max(0,(rr-a)*.5));if(j<0)continue;
+        const fac=index===0?1.11:1.10, X=x*fac,Y=y*fac, Z=.09*Math.sin(7*x+4*y+phase)+.10*Math.cos(6*y-phase)*Math.sin(layer+1);
+        const q=[X*ca+(Z*ct+Y*st)*sa,Y*ct-Z*st,-X*sa+(Z*ct+Y*st)*ca];
+        const weight=(layer===0?1.20:.43)*(j%13===0?1.12:.82);
+        P.push(...q);PM.push(layer===0?1:2,5,weight);
+        // Short isolated tangent marks, not arbitrary long edges between samples.
+        if(j%8===0){const ang=Math.atan2(y,x)+Math.PI/2;const v=[.016*Math.cos(ang)*ca,.016*Math.sin(ang)*ct,-.016*Math.cos(ang)*sa];L.push(...sub(q,v),...add(q,v));LM.push(layer===0?1:2,5,layer===0?1.0:.32,layer===0?1:2,5,layer===0?1.0:.32);}
+      }
+    }
+    return {cr,ci};
+  }
+  function geometry(seed,category){
+    const r=randSeed(seed||1), twist=(r()-.5)*1.8, stretch=.77+r()*.46, lobes=3+Math.floor(r()*4), phase=r()*TAU, hollow=.12+r()*.24, spread=.47+r()*.44, flare=.82+r()*.31;
+    const shellWarp=.12+r()*.23; const color=CAT_INFO[category].color;
+    const L=[],P=[],LM=[],PM=[];
+    function warp(p){const rad=Math.hypot(...p);if(rad<.0001)return p;const az=Math.atan2(p[2],p[0]), lat=p[1]/rad, s=1+shellWarp*Math.sin(lobes*az+phase)*Math.cos(lat*3.8+phase*.4)*Math.min(1,rad);const a=twist*lat*.62, c=Math.cos(a),sn=Math.sin(a);return [(p[0]*c-p[2]*sn)*s,p[1]*stretch*s,(p[0]*sn+p[2]*c)*s];}
+    function point(p,level,kind,weight=1){P.push(...p);PM.push(level,kind,weight);}
+    function line(a,b,level,kind,weight=1,particles=true){L.push(...a,...b);LM.push(level,kind,weight,level,kind,weight);if(particles){point(a,level,kind,weight);point(mix(a,b,.33),level,kind,weight*.7);point(mix(a,b,.66),level,kind,weight*.7);}}
+    // A perforated, spherical Sierpinski mesh. The centre of every triangle is omitted.
+    function surface(p){return mul(norm(p),1.63);}
+    function triangle(a,b,c,d){if(d===0){const cen=mul(add(add(a,b),c),1/3);const v=[a,b,c].map(p=>warp(surface(mix(p,cen,.065))));line(v[0],v[1],0,0,.75);line(v[1],v[2],0,0,.75);line(v[2],v[0],0,0,.75);return;}const ab=norm(add(a,b)),bc=norm(add(b,c)),ca=norm(add(c,a));triangle(a,ab,ca,d-1);triangle(ab,b,bc,d-1);triangle(ca,bc,c,d-1);}
+    faces.forEach(f=>triangle(...f.map(i=>ico[i]),2));
+    // Nested octahedral cells, with 3 child cells at each generation.
+    function cage(center,d,size,level,path){const [u,v]=basis(d), rot=phase+path*.37+twist*level, U=add(mul(u,Math.cos(rot)),mul(v,Math.sin(rot))), V=cross(d,U);const verts=[add(center,mul(d,size)),sub(center,mul(d,size)),add(center,mul(U,size)),sub(center,mul(U,size)),add(center,mul(V,size)),sub(center,mul(V,size))];const q=verts.map(warp);for(let i=0;i<6;i++)for(let j=i+1;j<6;j++)if(Math.floor(i/2)!==Math.floor(j/2))line(q[i],q[j],level,1,level===1?1:.73);
+      point(warp(center),level,2,1.3);
+      if(level===4)return;
+      for(let j=0;j<3;j++){const angle=j*TAU/3+rot*.45;const tang=add(mul(u,Math.cos(angle)),mul(v,Math.sin(angle)));const nd=norm(add(mul(d,.68),mul(tang,spread)));const child=add(center,add(mul(tang,size*(.95+hollow)),mul(d,size*.40*flare)));line(warp(center),warp(child),level,2,.65);cage(child,nd,size*(.40+hollow*.13),level+1,path*3+j+1);}
+    }
+    ico.forEach((d,i)=>{const center=mul(d,.99);cage(center,d,.30+spread*.055,1,i+1);line(warp(mul(d,.43)),warp(center),1,2,.65);});
+    // Three nested polyhedral cores, a black centre and sparse orbital traces.
+    for(let layer=0;layer<3;layer++){const size=.20+layer*.20, a=phase*.28+layer*.52;const q=ico.map(p=>warp(mul([p[0]*Math.cos(a)+p[2]*Math.sin(a),p[1],p[2]*Math.cos(a)-p[0]*Math.sin(a)],size)));edges.forEach(([i,j])=>line(q[i],q[j],layer+1,3,.94));}
+    for(let ring=0;ring<3;ring++){const [u,v]=basis(norm([[.22,1,.42],[1,.37,-.22],[.3,-.25,1]][ring]));for(let i=0;i<100;i++){const a=i*TAU/100+phase*.10,b=a+TAU/100*.78,rad=1.76+ring*.055;const get=t=>warp(mul(add(mul(u,Math.cos(t)),mul(v,Math.sin(t))),rad));line(get(a),get(b),0,4,i%5===0?.95:.42,i%5===0);}}
+    for(let i=2;i<LM.length;i+=3)LM[i]*=.38;for(let i=2;i<PM.length;i+=3)PM[i]*=.30;
+    const julia=juliaField(seed,0,L,P,LM,PM);
+    return {L:new Float32Array(L),P:new Float32Array(P),LM:new Float32Array(LM),PM:new Float32Array(PM),color,shellWarp,stretch,warp,julia};
+  }
+  const fractal={from:null,to:null,targetSeed:0,currentSeed:0,progress:1,elapsed:0,blend:1,targetParams:null,cat:'surveillance',fromColor:[.41,.96,.83],toColor:[.41,.96,.83],
+    init(){const p=posts[0];this.targetSeed=this.currentSeed=p?.signalSeed||hash('NOOSPHERE');this.cat=p?.category||'surveillance';this.from=this.to=geometry(this.currentSeed,this.cat);this.fromColor=this.toColor=this.to.color;this.targetParams=this.to;this.elapsed=4600;this.upload();this.labels();},
+    absorbSeed(seed,category,post){const g=geometry(seed,category);const old=this.from, dest=this.to, t=this.blend;function snap(a,b){const out=new Float32Array(a.length);for(let i=0;i<a.length;i++)out[i]=lerp(a[i],b[i],t);return out}this.from={L:snap(old.L,dest.L),P:snap(old.P,dest.P),LM:dest.LM,PM:dest.PM};this.fromColor=mix(this.fromColor,this.toColor,t);this.to=g;this.toColor=g.color;this.targetSeed=seed>>>0;this.targetParams=g;this.elapsed=0;this.progress=0;this.blend=0;this.cat=category;morphPulse=1;this.upload();this.labels();},
+    update(dt){this.elapsed+=dt;this.progress=Math.min(1,this.elapsed/(reduced?900:4600));this.blend=smooth(this.progress);if(this.progress===1)this.currentSeed=this.targetSeed;morphPulse=Math.max(0,morphPulse-dt/2600);},
+    labels(){const s=fmtSeed(this.targetSeed);['hudSeed','seedBarValue','seedReadout'].forEach(k=>$('#'+k).textContent=s);$('#biasValue').textContent=CAT_INFO[this.cat].label;$('#targetMorph').textContent=this.to.shellWarp.toFixed(3);$('#depthReadout').textContent='04';$('#densityReadout').textContent=(this.to.P.length/300000).toFixed(3);$('#pointsLabel').textContent=(this.to.P.length/3).toLocaleString();$('#linesLabel').textContent=(this.to.L.length/6).toLocaleString();},
+    upload(){if(!gl||!buffers)return;for(const [key,array] of Object.entries({la:this.from.L,lb:this.to.L,lm:this.to.LM,pa:this.from.P,pb:this.to.P,pm:this.to.PM})){gl.bindBuffer(gl.ARRAY_BUFFER,buffers[key]);gl.bufferData(gl.ARRAY_BUFFER,array,gl.STATIC_DRAW);}}
+  };
+  const vs=`precision highp float;attribute vec3 aFrom,aTo,aMeta;uniform vec4 uRot;uniform vec2 uScale;uniform float uMorph,uTime,uDpr,uPoints,uMode,uPurge;uniform vec3 uTint;uniform vec2 uOffset;uniform float uLocalScale,uOpacity,uSectorPhase,uPeripheral;varying vec3 vColor;varying float vAlpha;
+  void main(){vec3 p=mix(aFrom,aTo,uMorph);float radius=length(p);float cs=cos(uSectorPhase),sn=sin(uSectorPhase);p.xz=mat2(cs,-sn,sn,cs)*p.xz;p*=1.0+0.022*sin(uTime*1.25+radius*5.0+p.y*3.0);float x=p.x*uRot.x+p.z*uRot.y;float z=p.z*uRot.x-p.x*uRot.y;float y=p.y*uRot.z-z*uRot.w;z=p.y*uRot.w+z*uRot.z;float pers=5.2/(5.2-z);gl_Position=vec4(x*pers*uScale.x*uLocalScale+uOffset.x,-y*pers*uScale.y*uLocalScale+uOffset.y,0.0,1.0);float front=smoothstep(-1.9,1.8,z);float level=aMeta.x,kind=aMeta.y;float shell=1.0-step(.5,kind);float julia=step(4.5,kind);float orbit=step(3.5,kind)*(1.0-julia);float core=step(2.5,kind)*(1.0-orbit)*(1.0-julia);float strength=mix(.29,.92,front);vec3 neutral=mix(vec3(.12,.50,.55),vec3(.67,.96,.87),front);vec3 tint=mix(neutral,uTint,.27);tint=mix(tint,vec3(.95,.72,.31),core*.60);vec3 red=mix(vec3(.34,.055,.07),vec3(1.0,.23,.20),front);red=mix(red,vec3(1.0,.63,.42),core*.70);vColor=mix(mix(tint,red,uPurge),uTint*mix(.48,1.0,front),uPeripheral);vColor=mix(vColor,mix(mix(uTint,vec3(.86,.99,.91),.36),vec3(1.0,.25,.19),uPurge),julia*.83);float a=(.20+.43*front)*aMeta.z; a*=mix(1.0,.62,shell);a*=mix(1.0,.55,orbit);if(level>2.5)a*=.67;if(uMode>0.5&&uMode<1.5){a*=mix(1.20,.66,uPoints);}if(uMode>1.5){a*=mix(.25,1.7,orbit);a+=core*.14;}if(uPoints>.5){a*=.85;gl_PointSize=clamp((1.1+0.75*front+0.65*step(1.5,kind)*(1.0-orbit))*pers*uDpr,1.0,3.8*uDpr);}else{gl_PointSize=1.0;}if(julia>.5){a*=1.05;gl_PointSize=clamp((1.05+.55*front)*uDpr,1.0,2.0*uDpr);}else if(uMode<.5){a*=.68;}vAlpha=clamp(a,0.0,.92)*uOpacity;}`;
+  const fs=`precision mediump float;uniform float uPoints;varying vec3 vColor;varying float vAlpha;void main(){float a=vAlpha;if(uPoints>.5){vec2 p=abs(gl_PointCoord-.5);a*=1.0-smoothstep(.32,.5,max(p.x,p.y));}gl_FragColor=vec4(vColor,a);}`;
+  function initGL(){try{gl=glCanvas.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});if(!gl)throw Error('WebGL unavailable');function sh(type,src){const x=gl.createShader(type);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x}program=gl.createProgram();gl.attachShader(program,sh(gl.VERTEX_SHADER,vs));gl.attachShader(program,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));buffers={};for(const k of ['la','lb','lm','pa','pb','pm'])buffers[k]=gl.createBuffer();gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);$('#gpuState').textContent='WEBGL / MORPH';}catch(e){console.warn(e);gl=null;$('#gpuState').textContent='CANVAS / FALLBACK';}}
+  glCanvas.addEventListener('webglcontextlost',e=>{e.preventDefault();gl=null;$('#gpuState').textContent='CANVAS / FALLBACK'});glCanvas.addEventListener('webglcontextrestored',()=>{initGL();fractal.upload();for(const s of peripheral.values())uploadSector(s)});
+  function resize(){const rect=$('#viewport').getBoundingClientRect();width=Math.max(1,rect.width);height=Math.max(1,rect.height);dpr=Math.min(devicePixelRatio||1,2);glCanvas.width=overlay.width=Math.round(width*dpr);glCanvas.height=overlay.height=Math.round(height*dpr);octx.setTransform(dpr,0,0,dpr,0,0)}
+  new ResizeObserver(resize).observe($('#viewport'));
+  function scale(){return Math.min(width,height)*.211*zoom;}
+  function project(p){const f=1+.022*Math.sin(clock*1.25+Math.hypot(...p)*5+p[1]*3);const X=p[0]*f,Y=p[1]*f,Z=p[2]*f,c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);const x=X*c+Z*s,z0=Z*c-X*s,y=Y*a-z0*b,z=Y*b+z0*a,pers=5.2/(5.2-z);return {x:width/2+x*pers*scale(),y:height/2+y*pers*scale(),z,pers};}
+  const sectorNames=DOMAINS.map(d=>d.name);
+  const peripheral=new Map();
+  function sectorGeometry(index,seed){
+    const d=DOMAINS[index], r=randSeed(seed), twist=(r()-.5)*1.25, stretch=.83+r()*.35, phase=r()*TAU, warp=.04+r()*.15;
+    const L=[],P=[],LM=[],PM=[];
+    function shape(p){const a=twist*p[1]+phase*.15, c=Math.cos(a),s=Math.sin(a),f=1+warp*Math.sin(p[0]*3.3+p[2]*2.2+phase);return [(p[0]*c-p[2]*s)*f,p[1]*stretch*f,(p[0]*s+p[2]*c)*f];}
+    function line(a,b,level,kind=1,w=.95){a=shape(a);b=shape(b);L.push(...a,...b);LM.push(level,kind,w,level,kind,w);P.push(...a,...mix(a,b,.5));PM.push(level,kind,.9,level,kind,.5);}
+    if(d.shape==='MENGER'){
+      function cube(c,h,depth){if(depth===0){const v=[];for(let i=0;i<8;i++)v.push(add(c,[i&1?h:-h,i&2?h:-h,i&4?h:-h]));for(let i=0;i<8;i++)for(const k of [1,2,4])if((i^k)>i)line(v[i],v[i^k],2,1,.85);return;}for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++)if([x,y,z].filter(v=>v===0).length<=1)cube(add(c,[x*h*2/3,y*h*2/3,z*h*2/3]),h/3,depth-1);}
+      cube([0,0,0],.91,index===5?2:1); // hollow cube modules
+      if(index!==5){const v=ico.map(p=>mul(p,1.38));edges.forEach(([a,b])=>line(v[a],v[b],0,4,.65));}
+    }else if(d.shape==='TETRA'){
+      const v=[[1,1,1],[-1,-1,1],[-1,1,-1],[1,-1,-1]].map(p=>mul(norm(p),1.65));
+      function tet(a,depth,level){for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)line(a[i],a[j],level,1,depth?1:.8);if(depth)for(let i=0;i<4;i++)tet(a.map(p=>mix(a[i],p,.5)),depth-1,level+1);}
+      tet(v,3,0);if(index===6)tet(v.map(p=>mul(p,-.72)),2,1);
+    }else if(d.shape==='ROSETTE'){
+      const folds=index===3?5:index===9?7:4;
+      function ring(c,R,axis,level){const [u,v]=basis(axis);const get=t=>add(c,add(mul(u,R*Math.cos(t)*(1+.12*Math.cos(folds*t))),mul(v,R*Math.sin(t)*(1+.12*Math.cos(folds*t)))));for(let i=0;i<48;i++)line(get(i*TAU/48),get((i+1)*TAU/48),level,1,.9);if(level<2)for(let i=0;i<folds;i++){const t=i*TAU/folds;const q=get(t),dir=norm(add(axis,mul(norm(sub(q,c)),.78)));line(c,q,level,2,.75);ring(q,R*.34,dir,level+1);}}
+      ring([0,0,0],1.0,norm([.2,1,.7]),0);
+      for(let i=0;i<3;i++){const [u,v]=basis(norm([[1,.3,.2],[.2,1,.1],[.2,.4,1]][i]));for(let j=0;j<48;j++)line(mul(add(mul(u,Math.cos(j*TAU/48)),mul(v,Math.sin(j*TAU/48))),1.65),mul(add(mul(u,Math.cos((j+1)*TAU/48)),mul(v,Math.sin((j+1)*TAU/48))),1.65),0,4,.5);}
+    }else{
+      function branch(c,dir,len,level,path){const tip=add(c,mul(dir,len));line(c,tip,level,2,1.1);const [u,v]=basis(dir);const R=len*.29;const corners=Array.from({length:4},(_,j)=>add(tip,add(mul(u,R*Math.cos(j*TAU/4)),mul(v,R*Math.sin(j*TAU/4)))));for(let j=0;j<4;j++){line(corners[j],corners[(j+1)%4],level,1,.8);line(tip,corners[j],level,1,.85);}if(level<3)for(let j=0;j<3;j++){const a=j*TAU/3+path*.41;const next=norm(add(mul(dir,.62),add(mul(u,Math.cos(a)),mul(v,Math.sin(a)))));branch(tip,next,len*.55,level+1,path*3+j);}}
+      const dirs=index===10?[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]:ico.filter((p,i)=>i%2===0);dirs.forEach((d,i)=>branch([0,0,0],norm(d),.76,0,i+1));
+    }
+    for(let i=2;i<LM.length;i+=3)LM[i]*=.75;for(let i=2;i<PM.length;i+=3)PM[i]*=.55;
+    const julia=juliaField(seed,index,L,P,LM,PM);
+    return {L:new Float32Array(L),P:new Float32Array(P),LM:new Float32Array(LM),PM:new Float32Array(PM),julia};
+  }
+  function rgb(hex){return [1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);}
+  function uploadSector(s){if(!gl)return;s.buffers={};for(const [key,array] of Object.entries({la:s.from.L,lb:s.to.L,lm:s.to.LM,pa:s.from.P,pb:s.to.P,pm:s.to.PM})){const b=gl.createBuffer();s.buffers[key]=b;gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,array,gl.STATIC_DRAW);}}
+  function initSectors(){for(let i=1;i<DOMAINS.length;i++){const p=posts.find(p=>sectorOf(p)===i), seed=p?.signalSeed||hash(DOMAINS[i].code),g=sectorGeometry(i,seed),s={from:g,to:g,blend:1,elapsed:4200,seed,color:rgb(DOMAINS[i].color)};peripheral.set(i,s);uploadSector(s);}}
+  function retuneSector(p){const i=sectorOf(p),s=peripheral.get(i);if(!s||s.seed===p.signalSeed)return;function snap(a,b){return a.map((v,j)=>lerp(v,b[j],s.blend));}s.from={L:snap(s.from.L,s.to.L),P:snap(s.from.P,s.to.P),LM:s.to.LM,PM:s.to.PM};s.to=sectorGeometry(i,p.signalSeed);s.seed=p.signalSeed;s.elapsed=0;s.blend=0;if(gl&&s.buffers)Object.values(s.buffers).forEach(b=>gl.deleteBuffer(b));uploadSector(s);}
+  function updateSectors(dt){for(const s of peripheral.values()){s.elapsed+=dt;s.blend=smooth(clamp(s.elapsed/(reduced?900:4200),0,1));}}
+  function sectorTint(i){return currentTab==='purged'?(i%3===0?'#ffad77':i%3===1?'#ff6869':'#b65369'):DOMAINS[i].color;}
+  let sectors=[], calloutHits=[], broadcastIds=[], broadcastCycle=-1, broadcastKey='';
+
+  function wideLayout(){
+    const outer=smoothstep(.90,.66,zoom), far=smoothstep(.54,.32,zoom), list=[{i:0,x:width/2,y:height/2,alpha:1,k:1,phase:0}];
+    for(let i=1;i<=12;i++){
+      const tier=i>6?2:1, j=(i-1)%6, opacity=tier===1?outer:far;if(opacity<.015)continue;
+      const a=j*TAU/6+(tier===1?.15:.15+TAU/12)+Math.sin(clock*.13)*.035;
+      const ratio=zoom/(tier===1?.64:.36), rx=Math.min(width*.365,height*.68)*ratio, ry=Math.min(height*.32,width*.36)*ratio;
+      const k=(tier===1?.49:.59)*(1+((i*7)%5-2)*.04);
+      list.push({i,x:width/2+Math.cos(a)*rx,y:height/2+Math.sin(a)*ry,alpha:opacity,k,phase:i*.79});
+    }return list;
+  }
+  function networkLayout(){
+    if(cameraFlight){const t=smooth(clamp(cameraFlight.elapsed/cameraFlight.duration,0,1)), A=cameraFlight.from,B=cameraFlight.to;return [...new Set([...A.keys(),...B.keys()])].map(i=>{const a=A.get(i)||{...B.get(i),alpha:0,k:0.05},b=B.get(i)||{...A.get(i),alpha:0,k:A.get(i).k};return {i,x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),alpha:lerp(a.alpha,b.alpha,t),k:lerp(a.k,b.k,t)/zoom,phase:i*.79};}).filter(s=>s.alpha>.012);}
+    if(focusSector!==0&&zoom>.82)return [{i:focusSector,x:width/2,y:height/2,alpha:1,k:1,phase:focusSector*.79}];
+    return wideLayout();
+  }
+  function syncCameraUI(){const wide=zoom<.82&&!cameraFlight, d=DOMAINS[focusSector],b=$('#focusBanner');b.querySelector('strong').textContent=wide?'国家全域監視網':d.name;b.lastChild.textContent=wide?'NATIONAL MESH / CLICK TO ENTER':d.code+' / JULIA FIELD';$('#zoomLabel').textContent=zoom.toFixed(2);$('#networkView').classList.toggle('active',zoom<.9);$('#networkHint').innerHTML=wide?'NATIONAL MESH / <b>通信圏をクリックして進入</b>':cameraFlight?'ROUTING / <b>観測座標を転送中</b>':'LOCAL SECTOR / <b>ズームアウトで広域監視網</b>';}
+  function flyTo(i,wide=false){
+    const from=new Map(sectors.map(s=>[s.i,{...s,k:s.k*zoom}])), oldZoom=zoom, target=wide?.36:1.06;
+    focusSector=wide?0:i;focusFilter=wide||i===0?null:i;hoverSector=null;hoverNode=null;tip.hidden=true;
+    zoom=target;const end=wide?wideLayout():[{i,x:width/2,y:height/2,k:1,alpha:1,phase:i*.79}];zoom=oldZoom;
+    const to=new Map(end.map(s=>[s.i,{...s,k:s.k*target}]));
+    if(!wide){const start=from.get(i)||{x:width/2,y:height/2,k:.12,alpha:0};if(!from.has(i))from.set(i,{...start,i});for(const [j,a] of from){if(j===i)continue;to.set(j,{...a,x:width/2+(a.x-start.x)*3,y:height/2+(a.y-start.y)*3,k:a.k*2,alpha:0});}}
+    else {const prev=[...from.values()].sort((a,b)=>b.alpha-a.alpha)[0];for(const [j,b] of to)if(!from.has(j))from.set(j,{...b,x:width/2+(b.x-width/2)*2.1,y:height/2+(b.y-height/2)*2.1,k:b.k*1.5,alpha:0});}
+    cameraFlight={from,to,oldZoom,target,elapsed:0,duration:reduced?180:1050};
+    renderFeed();const p=visiblePosts().find(p=>sectorOf(p)===i)||visiblePosts()[0];if(p)selectPost(p.uid,false);syncCameraUI();
+  }
+  function updateCamera(dt){if(!cameraFlight)return;const f=cameraFlight;f.elapsed+=dt;const t=clamp(f.elapsed/f.duration,0,1);zoom=lerp(f.oldZoom,f.target,smooth(t));if(t>=1){cameraFlight=null;syncCameraUI();}}
+  function pickSector(x,y){if(cameraFlight||zoom>=.82)return null;return sectors.filter(s=>s.alpha>.28&&Math.hypot(s.x-x,s.y-y)<Math.max(18,scale()*s.k*1.85)).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null;}
+  function smoothstep(a,b,v){const t=clamp((v-a)/(b-a),0,1);return t*t*(3-2*t)}
+  function drawNetwork(){
+    const red=currentTab==='purged', active=sectors.length<2?[]:sectors.filter(s=>s.i&&s.alpha>.02);if(!active.length)return;
+    const ink=red?'#b74f4c':'#759e91', accent=red?'#ff8777':'#c2c990';
+    function edge(a,b,index){const alpha=Math.min(a.alpha,b.alpha);if(alpha<.02)return;octx.globalAlpha=alpha*.53;octx.strokeStyle=b.i?sectorTint(b.i):ink;octx.lineWidth=.85;octx.setLineDash([5,5]);octx.beginPath();octx.moveTo(a.x,a.y);octx.lineTo(b.x,b.y);octx.stroke();octx.setLineDash([]);const t=(clock*.19+index*.137)%1;octx.globalAlpha=alpha*.88;octx.fillStyle=b.i?sectorTint(b.i):accent;octx.fillRect(lerp(a.x,b.x,t)-1.5,lerp(a.y,b.y,t)-1.5,3,3);}
+    const byId=new Map(sectors.map(s=>[s.i,s]));for(const a of active){const j=(a.i-1)%6;const partner=byId.get(a.i<=6?((j+1)%6+1):((j+1)%6+7));if(partner)edge(a,partner,a.i);const root=byId.get(a.i<=6?0:a.i-6);if(root)edge(root,a,a.i+14);if(a.i>6){const cross=byId.get((j+1)%6+1);if(cross)edge(a,cross,a.i+27);}}
+    for(const a of active){const rad=scale()*a.k*1.9;octx.globalAlpha=a.alpha*(hoverSector?.i===a.i?1:.75);octx.strokeStyle=sectorTint(a.i);octx.lineWidth=hoverSector?.i===a.i?1.8:.65;octx.setLineDash([2,5]);octx.beginPath();octx.arc(a.x,a.y,rad,0,TAU);octx.stroke();octx.setLineDash([]);octx.font='10px "Share Tech Mono", monospace';octx.fillStyle=sectorTint(a.i);octx.textAlign='center';octx.fillText(DOMAINS[a.i].code+' / '+DOMAINS[a.i].shape,a.x,a.y+rad+9);if(width>650){octx.font='10px "Zen Kaku Gothic New", sans-serif';octx.fillText(sectorNames[a.i],a.x,a.y+rad+20);}octx.textAlign='left';}
+    octx.globalAlpha=1;
+  }
+  function drawBroadcasts(){
+    calloutHits=[];const wide=zoom<.82,cycle=Math.floor(clock/10),phase=clock%10,key=currentTab+'|'+query+'|'+wide+'|'+focusSector;
+    const eligible=nodes2D.filter(n=>wide?n.sector>0&&n.alpha>.5:n.sector===focusSector);
+    if(cycle!==broadcastCycle||key!==broadcastKey||!broadcastIds.some(id=>eligible.some(n=>n.post.uid===id))){broadcastCycle=cycle;broadcastKey=key;const r=randSeed(hash(key+cycle));let pool=eligible.slice(),chosen=[],usedSectors=new Set();const count=Math.min(pool.length, width<560?2:3);while(pool.length&&chosen.length<count){const n=pool.splice(Math.floor(r()*pool.length),1)[0];if(wide&&usedSectors.has(n.sector))continue;usedSectors.add(n.sector);chosen.push(n.post.uid);}broadcastIds=chosen;}
+    const opacity=clamp(Math.min(1,(phase+.2)/.6,(8.3-phase)/.8),0,1);if(!opacity)return;
+    const red=currentTab==='purged',boxW=Math.min(190,Math.max(132,width*.235)),boxH=65,used=[];
+    function fit(text,max){let v=String(text);if(octx.measureText(v).width<=max)return v;while(v.length&&octx.measureText(v+'…').width>max)v=v.slice(0,-1);return v+'…';}
+    for(const uid of broadcastIds){const n=eligible.find(n=>n.post.uid===uid);if(!n)continue;const c=wide?sectorTint(n.sector):(red?'#ef7c70':CAT_INFO[n.post.category].accent);const right=n.x>=width/2;const candidates=[[n.x+(right?12:-boxW-12),n.y-boxH-12],[n.x+(right?-boxW-12:12),n.y+16],[n.x-boxW/2,n.y-boxH-22],[n.x-boxW/2,n.y+26],[n.x-boxW/2,n.y-110],[n.x-boxW/2,n.y+95]];let xy=null;
+      for(const [a,b] of candidates){const x=clamp(a,10,width-boxW-10),y=clamp(b,64,height-85-boxH);if(!used.some(q=>x<q.x+boxW+8&&x+boxW+8>q.x&&y<q.y+boxH+8&&y+boxH+8>q.y)){xy={x,y};break;}}if(!xy)continue;
+      const {x,y}=xy;used.push(xy);calloutHits.push({x,y,w:boxW,h:boxH,node:n});octx.globalAlpha=opacity*(wide?1:n.z>0?1:.82);octx.strokeStyle=c;octx.lineWidth=.85;octx.beginPath();octx.moveTo(n.x,n.y);octx.lineTo(clamp(n.x,x,x+boxW),n.y<y?y:y+boxH);octx.stroke();octx.fillStyle=red?'#17080cf5':'#080e14f5';octx.fillRect(x,y,boxW,boxH);octx.strokeRect(x+.5,y+.5,boxW-1,boxH-1);octx.fillStyle=c;octx.fillRect(x,y,3,boxH);octx.font='9px "Share Tech Mono", monospace';octx.fillText(fit((wide?'↯ '+DOMAINS[n.sector].code:'● INTERCEPT')+' / '+n.post.nodeId,boxW-16),x+8,y+12);octx.font='10px "Zen Kaku Gothic New", sans-serif';octx.fillText(fit(n.post.user,boxW-16),x+8,y+25);octx.font='bold 12px "Zen Kaku Gothic New", sans-serif';octx.fillStyle=red?'#ffc1ac':'#f0efdf';octx.fillText(fit(n.post.headline,boxW-16),x+8,y+42);octx.font='10px "Zen Kaku Gothic New", sans-serif';octx.fillStyle=c;octx.fillText(fit(n.post.body,boxW-16),x+8,y+56);octx.globalAlpha=1;
+    }
+  }
+
+  function drawGL(){if(!gl)return;gl.viewport(0,0,glCanvas.width,glCanvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.useProgram(program);const u=n=>gl.getUniformLocation(program,n);gl.uniform4f(u('uRot'),Math.cos(yaw),Math.sin(yaw),Math.cos(pitch),Math.sin(pitch));gl.uniform2f(u('uScale'),scale()*2/width,scale()*2/height);gl.uniform1f(u('uTime'),clock);gl.uniform1f(u('uDpr'),dpr);gl.uniform1f(u('uPurge'),currentTab==='purged'?1:0);gl.uniform1f(u('uMode'),renderMode==='mesh'?1:renderMode==='orbits'?2:0);
+    function attr(name,b){const k=gl.getAttribLocation(program,name);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,0,0)}
+    for(const sector of [...sectors].reverse()){const local=sector.i?peripheral.get(sector.i):fractal,buf=sector.i?local.buffers:buffers;if(!buf)continue;gl.uniform1f(u('uMorph'),local.blend);gl.uniform1f(u('uPeripheral'),sector.i?1:0);gl.uniform3fv(u('uTint'),sector.i?rgb(sectorTint(sector.i)):mix(fractal.fromColor,fractal.toColor,fractal.blend));gl.uniform2f(u('uOffset'),2*(sector.x-width/2)/width,-2*(sector.y-height/2)/height);gl.uniform1f(u('uLocalScale'),sector.k);gl.uniform1f(u('uOpacity'),sector.alpha*(sector.i?.95:1));gl.uniform1f(u('uSectorPhase'),sector.phase+ (sector.i?Math.sin(clock*.14+sector.i)*.3:0));for(const [p,mode] of [['l',gl.LINES],['p',gl.POINTS]]){attr('aFrom',buf[p+'a']);attr('aTo',buf[p+'b']);attr('aMeta',buf[p+'m']);gl.uniform1f(u('uPoints'),p==='p'?1:0);gl.drawArrays(mode,0,(p==='p'?local.to.P:local.to.L).length/3);}}
+  }
+
+  function sectorProject(p,sector){const a=sector.phase+(sector.i?Math.sin(clock*.14+sector.i)*.3:0),c=Math.cos(a),sn=Math.sin(a);const q=project([p[0]*c+p[2]*sn,p[1],-p[0]*sn+p[2]*c]);return {x:sector.x+(q.x-width/2)*sector.k,y:sector.y+(q.y-height/2)*sector.k,z:q.z};}
+  function fallbackAll(){for(const sector of [...sectors].reverse()){const s=sector.i?peripheral.get(sector.i):fractal;if(!s)continue;const a=s.from.L,b=s.to.L,m=s.to.LM,t=s.blend,at=i=>sectorProject([lerp(a[i],b[i],t),lerp(a[i+1],b[i+1],t),lerp(a[i+2],b[i+2],t)],sector),bins=Array.from({length:6},()=>[]);for(let i=0;i<a.length;i+=6){if(!sector.i&&m[i]>2&&i%12)continue;const p=at(i),q=at(i+3),kind=m[i+1],j=(kind===5?4:kind===3?2:0)+((p.z+q.z)>0?1:0);bins[j].push([p,q]);}const c=sectorTint(sector.i),red=currentTab==='purged';for(let j=0;j<6;j++){octx.strokeStyle=j===3&&!sector.i?(red?'#f79b70':'#d7c382'):c;octx.globalAlpha=sector.alpha*(j%2?.64:.26)*(j<2?(zoom>.82?.29:.64):1);octx.lineWidth=j>=4?.72:.65;octx.beginPath();for(const [p,q] of bins[j]){octx.moveTo(p.x,p.y);octx.lineTo(q.x,q.y);}octx.stroke();}
+    const pa=s.from.P,pb=s.to.P,pm=s.to.PM,step=zoom<.82?12:3;for(let i=0;i<pa.length;i+=step){if(pm[i+1]!==5)continue;const q=sectorProject([lerp(pa[i],pb[i],t),lerp(pa[i+1],pb[i+1],t),lerp(pa[i+2],pb[i+2],t)],sector);octx.globalAlpha=sector.alpha*(q.z>0?.74:.39)*pm[i+2];octx.fillStyle=c;const sz=zoom<.82?.9:1.35;octx.fillRect(q.x,q.y,sz,sz);}octx.globalAlpha=1;}}
+  function drawOverlay(){octx.clearRect(0,0,width,height);const red=currentTab==='purged',cx=width/2,cy=height/2,R=Math.min(width,height)*.445*zoom; drawNetwork();if(!gl){fallbackAll();}octx.lineWidth=.65;octx.strokeStyle=red?'#773032':'#2c5057';octx.beginPath();for(let i=0;i<96;i++){const a=i*TAU/96,rr=R*(i%8===0?.953:.978);octx.moveTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr);octx.lineTo(cx+Math.cos(a)*R,cy+Math.sin(a)*R);}octx.stroke();octx.setLineDash([2,8]);octx.beginPath();octx.arc(cx,cy,R*.98,0,TAU);octx.stroke();octx.setLineDash([]);octx.font='10px monospace';octx.fillStyle=red?'#b4514d':'#64848b';octx.fillText(red?'// TERMINAL ARCHIVE //':'// RECURSIVE FIELD //',cx-R,cy-R-9);octx.fillText(red?'NO RESPONSE / ∅':'JULIA / Z²+C',cx+R-100,cy+R+14);
+    const visible=visiblePosts(),wide=zoom<.82;
+    nodes2D=sectors.flatMap(s=>{const pool=wide||focusFilter!==null?visible.filter(p=>sectorOf(p)===s.i):s.i===focusSector?visible:visible.filter(p=>sectorOf(p)===s.i);return pool.slice(0,wide?3:24).map(p=>({p,s}));}).map(({p,s})=>{const r=randSeed(hash(p.uid)),y=r()*2-1,a=r()*TAU,k=Math.sqrt(1-y*y),d=[k*Math.cos(a),y,k*Math.sin(a)];return {...sectorProject(mul(d,1.38),s),post:p,sector:s.i,alpha:s.alpha};}).sort((a,b)=>a.z-b.z);
+
+    for(const n of nodes2D){const sel=n.post.uid===selectedId,c=n.sector?sectorTint(n.sector):CAT_INFO[n.post.category].accent;const r=sel?4.5:n.sector?2:3;octx.globalAlpha=(n.z>0?1:.62)*n.alpha;octx.fillStyle='#080b0d';octx.strokeStyle=c;octx.lineWidth=1;octx.fillRect(n.x-r,n.y-r,r*2,r*2);octx.strokeRect(n.x-r,n.y-r,r*2,r*2);if(sel||hoverNode?.post.uid===n.post.uid){octx.beginPath();octx.moveTo(n.x+6,n.y);octx.lineTo(n.x+18,n.y-13);octx.lineTo(n.x+75,n.y-13);octx.stroke();octx.fillStyle=c;octx.fillText(n.post.nodeId,n.x+20,n.y-16);}octx.globalAlpha=1;}
+    drawBroadcasts();
+  }
+  function pickNode(x,y){const box=calloutHits.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h);if(box)return box.node;return nodes2D.filter(n=>Math.hypot(n.x-x,n.y-y)<13).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0]||null;}
+  function pos(e){const r=glCanvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+  glCanvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;const p=pos(e);drag={...p,sx:p.x,sy:p.y,moved:false};glCanvas.setPointerCapture(e.pointerId);tip.hidden=true;hoverNode=null;});
+  glCanvas.addEventListener('pointermove',e=>{const p=pos(e);if(drag){drag.moved||=Math.hypot(p.x-drag.sx,p.y-drag.sy)>4;yaw+=(p.x-drag.x)*.007;pitch=clamp(pitch+(p.y-drag.y)*.007,-1.5,1.5);drag.x=p.x;drag.y=p.y;return;}hoverSector=pickSector(p.x,p.y);hoverNode=pickNode(p.x,p.y);glCanvas.style.cursor=hoverNode||hoverSector?'pointer':'grab';tip.hidden=!(hoverNode||hoverSector);if(hoverNode||hoverSector){tip.textContent=hoverSector?DOMAINS[hoverSector.i].name+' // CLICK TO ENTER':hoverNode.post.nodeId+' // '+hoverNode.post.user;tip.style.left=clamp(p.x+12,0,width-150)+'px';tip.style.top=clamp(p.y+12,0,height-30)+'px';}});
+  function end(e){if(!drag)return;const p=pos(e);if(e.type==='pointerup'&&!drag.moved){const call=calloutHits.find(b=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h),sec=pickSector(p.x,p.y),n=call?.node||pickNode(p.x,p.y);if(sec&&(!call||Math.hypot(sec.x-p.x,sec.y-p.y)<Math.max(12,scale()*sec.k*.8))){flyTo(sec.i);}else if(n){selectPost(n.post.uid,true);feed.querySelector(`[data-id="${n.post.uid}"]`)?.scrollIntoView({block:'nearest'});}}drag=null;}
+  glCanvas.addEventListener('pointerup',end);glCanvas.addEventListener('pointercancel',end);glCanvas.addEventListener('pointerleave',()=>{hoverNode=null;hoverSector=null;tip.hidden=true;});
+  function changeZoom(f){if(cameraFlight)return;const z=clamp(zoom*f,.27,1.7);if(focusSector!==0&&z<=.82){flyTo(0,true);return;}zoom=z;syncCameraUI();}
+  glCanvas.addEventListener('wheel',e=>{e.preventDefault();changeZoom(Math.exp(-e.deltaY*.001));},{passive:false});$('#networkView').onclick=()=>{if(cameraFlight)return;zoom<.82?flyTo(0):flyTo(0,true);};$('#homeSector').onclick=()=>flyTo(0);$('#zoomOut').onclick=()=>changeZoom(.81);$('#zoomIn').onclick=()=>changeZoom(1.14);$('#resetView').onclick=()=>{yaw=-.48;pitch=.23;flyTo(0);};
+  function rotationUI(){$('#toggleAuto').textContent=autoRotate?'Ⅱ':'▶';$('#rotLabel').textContent=autoRotate?'AUTO':'MANUAL';$('#toggleAuto').setAttribute('aria-pressed',String(autoRotate));}$('#toggleAuto').onclick=()=>{autoRotate=!autoRotate;rotationUI()};rotationUI();
+  glCanvas.addEventListener('keydown',e=>{const keys={ArrowLeft:()=>yaw-=.15,ArrowRight:()=>yaw+=.15,ArrowUp:()=>pitch=clamp(pitch-.15,-1.5,1.5),ArrowDown:()=>pitch=clamp(pitch+.15,-1.5,1.5),'+':()=>changeZoom(1.14),'-':()=>changeZoom(.88)};if(keys[e.key]){e.preventDefault();keys[e.key]();}});
+  $$('#modeStack button').forEach(btn=>btn.onclick=()=>{renderMode=btn.dataset.mode;$$('#modeStack button').forEach(b=>b.classList.toggle('active',b===btn));$('#viewModeLabel').textContent=$('#renderLabel').textContent=renderMode.toUpperCase();});
+  let last=0,lastHUD=0;
+  function frame(t){const dt=Math.min(50,last?t-last:16);last=t;if(autoRotate&&!drag&&!hoverNode&&$('#composeOverlay').hidden)yaw+=dt*.00018;clock+=dt*.001*(reduced?.15:1);fractal.update(dt);updateSectors(dt);updateCamera(dt);sectors=networkLayout();drawGL();drawOverlay();if(t-lastHUD>100){lastHUD=t;if(cameraFlight)syncCameraUI();$('#networkCount').textContent=String(sectors.length).padStart(2,'0')+' / 13';const local=focusSector?peripheral.get(focusSector):fractal;const progress=focusSector?local.blend:fractal.progress;$('#transitionLabel').textContent=Math.round(progress*100)+'%';$('#morphPhase').textContent=progress.toFixed(3);const seed=focusSector?local.seed:fractal.targetSeed;['hudSeed','seedBarValue','seedReadout'].forEach(k=>$('#'+k).textContent=fmtSeed(seed));$('#pointsLabel').textContent=(local.to.P.length/3).toLocaleString();$('#linesLabel').textContent=(local.to.L.length/6).toLocaleString();const c=local.to.julia;$('#focusBanner').title='Julia c = '+c.cr.toFixed(3)+(c.ci>=0?'+':'')+c.ci.toFixed(3)+'i';$('#seedShift').textContent=Math.abs(fractal.targetSeed-fractal.currentSeed).toString(16).toUpperCase().padStart(8,'0');}requestAnimationFrame(frame);}
+  // bootstrap
+  loadPosts(); renderFeed(); if(posts[0]) updateDetail(posts[0]);
+  initGL(); resize(); fractal.init(); initSectors(); if(posts[0]) selectPost(posts[0].uid,false); scheduleAuto(); changeZoom(1); requestAnimationFrame(frame);
+  if(!storageOK) $('#systemBox').innerHTML='<b>SYS //</b> この環境ではローカル保存が無効です。自己記録の永続化は行われません。';
+})();
+</script>
+</body>
+</html>
