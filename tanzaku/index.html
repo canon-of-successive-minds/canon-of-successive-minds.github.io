@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>終末広報網 — 電子短冊無限生成機</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&amp;family=Share+Tech+Mono&amp;family=Zen+Antique&amp;display=swap" media="print" onload="this.media='all'">
 <style>
 :root{color-scheme:dark;--bg:#090b0e;--yellow:#ffe337;--cyan:#62f5e9;--line:#30383e;--muted:#a2b2b3;font-family:ui-monospace,"Noto Sans Mono CJK JP","Noto Sans CJK JP",monospace}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,#251128 0,transparent 45%),linear-gradient(180deg,#101a1c,#08090d 45%);min-height:100vh;color:#e1e5df}body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#54ffe509 1px,transparent 1px),linear-gradient(90deg,#54ffe509 1px,transparent 1px);background-size:24px 24px;z-index:-1}
@@ -186,13 +187,26 @@ header{padding-top:49px}
 .radio-strip::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,#0003 2px 3px);opacity:.35}
 .no-motion .radio-strip,.no-motion .radio-ghost{display:none!important}
 @media(prefers-reduced-motion:reduce){.radio-strip,.radio-ghost{display:none!important}}
+
+/* Three independent streams of decoded radio traffic, always behind the cards. */
+.radio-field{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none;contain:strict}
+.radio-field.field-active{display:block}
+.radio-stream{position:absolute;display:block;left:0;top:0;width:max-content;height:max-content;max-width:none;max-height:none;white-space:nowrap;line-height:1.32;will-change:transform;letter-spacing:.075em;user-select:none}
+.radio-stream.rf-vertical{writing-mode:vertical-rl;text-orientation:mixed}
+.radio-stream.rf-dot{font-family:"DotGothic16","MS Gothic","BIZ UDGothic",monospace;font-weight:400;letter-spacing:.11em}
+.radio-stream.rf-mono{font-family:"Share Tech Mono","Noto Sans Mono CJK JP","DotGothic16","MS Gothic",monospace;font-weight:600;letter-spacing:.09em}
+.radio-stream.rf-oracle{font-family:"Zen Antique","Yu Mincho","Hiragino Mincho ProN","Noto Serif CJK JP",serif;font-weight:400;letter-spacing:.13em}
+.radio-stream.rf-industrial{font-family:"DotGothic16","BIZ UDGothic","Yu Gothic",sans-serif;font-weight:700;letter-spacing:.035em}
+.radio-stream.rf-dot,.radio-stream.rf-mono{background-image:repeating-linear-gradient(0deg,currentColor 0 2px,transparent 2px 3px);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.no-motion .radio-field{display:none!important}
+@media(prefers-reduced-motion:reduce){.radio-field{display:none!important}}
 </style>
 </head>
 <body>
 <canvas id="bg-gl" class="bg-gl" aria-hidden="true"></canvas><div class="ambient-noise" aria-hidden="true"></div><div class="ambient-scan" aria-hidden="true"></div>
 <div class="terminal-backplane" aria-hidden="true"><div class="terminal-corner tl"></div><div class="terminal-corner tr"></div><div class="terminal-corner bl"></div><div class="terminal-corner br"></div><div class="terminal-side left"><span>PRN / RX BUS 09</span><span>UNMANNED RELAY</span><span>CHANNEL MONITOR</span></div><div class="terminal-side right"><span>ARCHIVE // READ ONLY</span><span>FRAME SYNC</span><span>ORIGIN UNVERIFIED</span></div><div class="terminal-watermark">RELAY STATION<br>09 / 77</div></div>
 <div class="terminal-readout" id="terminal-readout" aria-hidden="true"><div class="terminal-indicator"><i></i><span id="terminal-mode">RX / STANDBY</span></div><div class="terminal-line"><span id="terminal-message">搬送波を探索しています…</span><span id="terminal-cursor">▌</span></div><div class="terminal-meta"><span id="terminal-source">NODE: UNASSIGNED</span><span id="terminal-check">CRC: ----</span></div></div>
-<div class="radio-ghost" id="radio-ghost" aria-hidden="true"><span id="radio-ghost-text"></span></div>
+<div class="radio-field" id="radio-field" aria-hidden="true"><span class="radio-stream" id="radio-stream-0"></span><span class="radio-stream" id="radio-stream-1"></span><span class="radio-stream" id="radio-stream-2"></span></div>
 <div class="radio-strip" id="radio-strip" aria-hidden="true"><span class="radio-label" id="radio-label">RF / UNKNOWN</span><div class="radio-window" id="radio-window"><span id="radio-text"></span></div></div>
 <header><div class="eyebrow">PUBLIC REVELATION NETWORK // CH. 09 // UNAUTHORIZED RECEPTION</div><h1>終末<span>広報網</span></h1><p class="intro">電子短冊無限生成機 / 祈祷・行政命令・救済広告・未確認電文を受信中。<br>架空の世界観を表現する手続き型生成アートです。識別コードは装飾用です。</p></header>
 <div id="control-dock" class="control-dock"><nav class="toolbar" id="control-panel" aria-label="生成設定">
@@ -1030,40 +1044,112 @@ const radioRelay=(()=>{
  const headers=['UNREGISTERED CARRIER','VOICE OF NULL','ARCHIVE OVERFLOW','ORACLE FRAME','UNMANNED TRANSMITTER','UNKNOWN MODULATION','FORBIDDEN CHANNEL','AFTER TERMINATION'];
  const preambles=['この記録は、発行元の消失後に自動的に生成された。','受信した電文の時刻は、いずれも送信時刻より前であった。','第零中継局より、記録されていない放送の断片を受信した。','この文書の原本は存在しない。複製を作成した記録のみが残されている。','無人の通信施設から、以下の報告が周期的に送信されている。','旧規格の神託機から、未定義の符号列が復元された。','本放送は終了済みである。以下の内容は終了後の受信記録である。','記録の修正を試みたが、修正前の記録が修正後に生成された。'];
  const tails=['以後、応答は観測されていない。','送信終了の符号は検出されなかった。','これ以上の復号は許可されていない。','原本の照合結果：原本なし。','次の受信時刻は定義されていない。','記録は保存された。保存先は存在しない。','この電文に対する応答が、既に受信されている。','以下、未復号領域。'];
- let elapsed=0,previous=null,next=rnd(35000,85000),flight=null;
- function packet(){
+
+ const directions=['left','right','up','down'];
+ const faces=['rf-dot','rf-mono','rf-oracle','rf-industrial'];
+ const tints=['#6cb8a7','#769eac','#ba879f','#819f92','#b1a47b','#7898b8','#9c91bd'];
+ let elapsed=0,previous=null,next=rnd(35000,85000),flight=null,serial=0,streams=[],layoutW=0,layoutH=0,fieldRunning=false,lastPaint=-1000,footerCheck=-1000;
+ function packet(channel='STRIP'){
   const c=languageContext(),tail=$('gallery').children[$('gallery').children.length-1],sig=tail?.querySelector?.('.crest-stage')?.dataset.seed||'NO-CARRIER';
-  const r=rng(sig+'|'+Math.floor(elapsed)+'|RF-LONG'),select=a=>a[Math.floor(r()*a.length)];
+  const r=rng(sig+'|'+Math.floor(elapsed)+'|RF-LONG|'+channel+'|'+serial++),select=a=>a[Math.floor(r()*a.length)];
   const fragments=[select(preambles),sentence('prophecy',c)+'。',sentence('anomaly',c)+'。',sentence(select(['doom','sign','admin','prophecy']),c)+'。',select(tails)];
-  return {head:select(headers),text:'【未確認電文 '+hex(4)+'-'+hex(4)+'】　'+fragments.join('　')+'　// '+garble()+' // EOT: NULL'};
+  const id=hex(4)+'-'+hex(4);
+  return {head:select(headers),text:'【未確認電文 '+id+'】　'+fragments.join('　')+'　// '+garble()+' // EOT: NULL',short:'【'+id+'】　'+fragments.slice(0,3).join('　')+'　// '+garble()};
+ }
+ function size(){
+  const field=$('radio-field');
+  return [Math.max(1,field.clientWidth),Math.max(1,field.clientHeight)];
+ }
+ function position(s){
+  const v=s.from+(s.to-s.from)*s.progress;
+  s.el.style.transform='translate3d('+Math.round(s.vertical?s.cross:v)+'px,'+Math.round(s.vertical?v:s.cross)+'px,0)';
+ }
+ function measure(s,initial=false){
+  const [w,h]=size(),bounds=s.el.getBoundingClientRect();
+  const axis=s.vertical?h:w,extent=Math.max(1,s.vertical?bounds.height:bounds.width);
+  const crossAxis=s.vertical?w:h,crossExtent=Math.max(1,s.vertical?bounds.width:bounds.height);
+  const margin=12;
+  const reverse=s.direction==='right'||s.direction==='down';
+  s.from=reverse?-extent-margin:axis+margin;
+  s.to=reverse?axis+margin:-extent-margin;
+  // Allocate separate lanes in each axis; maintain different placements even on narrow screens.
+  const lane=(s.index+s.laneOffset)/3;
+  s.cross=Math.max(0,Math.min(crossAxis-crossExtent,crossAxis*(0.13+lane*0.72)-crossExtent*0.5));
+  s.distance=Math.max(1,Math.abs(s.to-s.from));
+  if(initial){
+   // Start with a part of the packet already inside the viewport, not off-screen.
+   const initialPos=reverse?-extent+Math.min(extent,axis)*(0.22+s.laneOffset*.48):axis*(0.16+s.laneOffset*.62);
+   s.progress=Math.max(0,Math.min(.96,(initialPos-s.from)/(s.to-s.from)));
+  }
+  position(s);
+ }
+ function spawn(index,initial=false,forced){
+  const el=$('radio-stream-'+index),p=packet('BG-'+index);
+  const r=rng(p.text+'|'+index+'|VISUAL'),select=a=>a[Math.floor(r()*a.length)];
+  // Avoid identical adjacent directions when practical, but all four remain available.
+  const occupied=streams.filter((s,i)=>s&&i!==index).map(s=>s.direction);
+  const available=directions.filter(d=>!occupied.includes(d));
+  const direction=forced||select(r()<.76&&available.length?available:directions);
+  const vertical=direction==='up'||direction==='down';
+  const font=Math.round((Math.min(layoutW,layoutH)<500?18:26)+r()*(Math.min(layoutW,layoutH)<500?33:58));
+  const speed=35+r()*100;
+  const face=select(faces),tint=select(tints),opacity=(.32+r()*.25).toFixed(2);
+  el.className='radio-stream '+face+(vertical?' rf-vertical':'');
+  el.style.fontSize=font+'px';el.style.color=tint;el.style.opacity=opacity;
+  el.style.textShadow=face==='rf-oracle'?'1px 0 #773f5b55':'1px 0 #773f5b44,-1px 0 #64c9bc33';
+  el.textContent=vertical?p.short:p.text;
+  const s={index,el,direction,vertical,speed,font,face,laneOffset:.18+r()*.64,progress:0,distance:1,from:0,to:0,cross:0};
+  streams[index]=s;measure(s,initial);return s;
+ }
+ function startField(){
+  $('radio-field').classList.add('field-active');fieldRunning=true;[layoutW,layoutH]=size();streams=[];
+  // Initially guarantee horizontal and vertical reception at once.
+  const first=pick(['left','right']),second=pick(['up','down']),third=pick(directions.filter(x=>x!==first&&x!==second));
+  [first,second,third].forEach((d,i)=>spawn(i,true,d));
  }
  function stop(){
-  flight=null;$('radio-strip').classList.remove('radio-active');$('radio-ghost').classList.remove('radio-active');
+  flight=null;$('radio-strip').classList.remove('radio-active');
+ }
+ function updateFooter(){
+  const footer=$('terminal-readout');$('radio-strip').style.setProperty('--radio-bottom',(footer.getBoundingClientRect().height||51)+'px');
  }
  function begin(){
   const p=packet();
-  $('radio-label').textContent='RF / '+p.head;$('radio-text').textContent=p.text;$('radio-ghost-text').textContent=p.text;
-  $('radio-ghost').style.setProperty('--radio-y',rnd(20,66)+'%');
-  $('radio-strip').classList.add('radio-active');$('radio-ghost').classList.add('radio-active');
+  $('radio-label').textContent='RF / '+p.head;$('radio-text').textContent=p.text;
+  $('radio-strip').classList.add('radio-active');updateFooter();
   const w=Math.max(1,$('radio-window').clientWidth),tw=Math.max(1,$('radio-text').scrollWidth);
-  const gw=Math.max(1,$('radio-ghost').clientWidth),gtw=Math.max(1,$('radio-ghost-text').scrollWidth);
-  const footer=$('terminal-readout');$('radio-strip').style.setProperty('--radio-bottom',(footer.getBoundingClientRect().height||51)+'px');
-  flight={start:elapsed,duration:Math.max(16000,(w+tw)/76*1000),w,tw,gw,gtw};
-  $('radio-text').style.transform='translate3d('+w+'px,0,0)';$('radio-ghost-text').style.transform='translate3d('+gw+'px,0,0)';
+  flight={start:elapsed,duration:Math.max(16000,(w+tw)/(65+rnd(0,30))*1000),w,tw};
+  $('radio-text').style.transform='translate3d('+w+'px,0,0)';
  }
  function frame(now){
   if(!motion||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){
-   previous=null;if(flight){stop();next=elapsed+rnd(55000,125000)}return;
+   previous=null;if(fieldRunning){$('radio-field').classList.remove('field-active');fieldRunning=false;streams=[]}
+   if(flight){stop();next=elapsed+rnd(55000,125000)}return;
   }
   if(previous!==null)elapsed+=Math.max(0,Math.min(1000,now-previous));previous=now;
-  if(!flight){if(elapsed>=next)begin();else return}
-  const progress=Math.min(1,(elapsed-flight.start)/flight.duration);
-  const footer=$('terminal-readout');$('radio-strip').style.setProperty('--radio-bottom',(footer.getBoundingClientRect().height||51)+'px');
-  $('radio-text').style.transform='translate3d('+Math.round(flight.w-(flight.w+flight.tw)*progress)+'px,0,0)';
-  $('radio-ghost-text').style.transform='translate3d('+Math.round(flight.gw-(flight.gw+flight.gtw)*progress)+'px,0,0)';
-  if(progress>=1){stop();next=elapsed+rnd(55000,125000)}
+  if(!fieldRunning){startField();lastPaint=elapsed;footerCheck=-1000}
+  // 30 fps maximum, three CSS transforms only. Re-measure after resize / font load.
+  if(elapsed-lastPaint>=1000/30){
+   const dt=Math.max(0,Math.min(250,elapsed-lastPaint));lastPaint=elapsed;
+   const [w,h]=size();
+   if(w!==layoutW||h!==layoutH){layoutW=w;layoutH=h;for(const s of streams)measure(s)}
+   for(let i=0;i<3;i++){
+    const s=streams[i];s.progress+=s.speed*dt/1000/s.distance;
+    if(s.progress>=1)spawn(i);else position(s);
+   }
+   if(flight){
+    if(elapsed-footerCheck>=500){updateFooter();footerCheck=elapsed}
+    const progress=Math.min(1,(elapsed-flight.start)/flight.duration);
+    $('radio-text').style.transform='translate3d('+Math.round(flight.w-(flight.w+flight.tw)*progress)+'px,0,0)';
+    if(progress>=1){stop();next=elapsed+rnd(55000,125000)}
+   }
+  }
+  if(!flight&&elapsed>=next)begin();
  }
- return {frame,packet};
+ function fontsChanged(){if(fieldRunning)for(const s of streams)measure(s)}
+ if(document.fonts?.ready)document.fonts.ready.then(fontsChanged).catch(()=>{});
+ if(document.fonts?.addEventListener)document.fonts.addEventListener('loadingdone',fontsChanged);
+ return {frame,packet,inspect:()=>streams.map(s=>({direction:s.direction,vertical:s.vertical,speed:s.speed,font:s.font,face:s.face,progress:s.progress,distance:s.distance}))};
 })();
 
 function batch(n){for(let i=0;i<n;i++)makeTag()}
