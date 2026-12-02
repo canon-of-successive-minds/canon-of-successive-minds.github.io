@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#07080a">
-<title>NOOSPHERE // JULIA DOMINION</title>
+<title>NOOSPHERE // JULIA DOMINION — STATE BROADCAST 1.5</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;800&family=Share+Tech+Mono&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap');
 :root{
@@ -140,6 +140,18 @@ body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;backgroun
 .mesh-key{font-family:'Share Tech Mono',monospace;font-size:10px;display:flex;gap:12px;flex-wrap:wrap;margin:0 16px 10px;color:#81949a}.mesh-key span{white-space:nowrap}.mesh-key i{display:inline-block;width:7px;height:7px;margin-right:5px;border:1px solid currentColor}.mesh-key span:nth-child(1){color:#67c4ff}.mesh-key span:nth-child(2){color:#b5d878}.mesh-key span:nth-child(3){color:#eac570}.mesh-key span:nth-child(4){color:#f49f65}body[data-tab="purged"] .mesh-key span{color:#e47770}
 
 #homeSector{width:45px}.focus-banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);pointer-events:none;max-width:46%;text-align:center;font:10px 'Share Tech Mono',monospace;letter-spacing:.1em;color:#b9d5cd;background:#080d12dd;border:1px solid #344750;padding:5px 9px;z-index:2}.focus-banner strong{display:block;color:var(--teal);font:700 12px 'Zen Kaku Gothic New',sans-serif;letter-spacing:.05em}.focus-banner[hidden]{display:none}body[data-tab="purged"] .focus-banner{border-color:#723237;color:#f49a85}body[data-tab="purged"] .focus-banner strong{color:#ff8275}
+
+.edition-mark{display:inline-flex;align-items:center;gap:6px;margin:9px 0 0;padding:4px 7px;border:1px solid #847044;color:#e7c777;background:#18140b;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:.09em}
+.post[data-kind="leader"] .board{border-color:#a68a45;background:linear-gradient(145deg,#151208,#030303 55%);box-shadow:inset 0 0 0 3px #050505,inset 0 0 0 4px #544725}
+.post[data-kind="leader"] .headline{color:#ffe36e;letter-spacing:.08em}
+.post[data-kind="leader"] .avatar{border-radius:50%;font-size:18px}
+.post[data-kind="broadcast"] .board{border-left:4px solid #b39954}
+.post[data-kind="revision"] .edition-mark{border-color:#ad7352;color:#efb078;background:#1b100d}
+.post[data-kind="witness"] .edition-mark{border-color:#665980;color:#cbb5ef;background:#171120}
+.post[data-kind="archive"] .edition-mark,body[data-tab="purged"] .edition-mark{border-color:#79383a;color:#f49486;background:#21090c}
+.state-broadcast{margin-top:8px;border-top:1px solid #675735;padding-top:8px;color:#d8bd77;font-size:11px;line-height:1.6}
+.state-broadcast strong{font-family:'Orbitron',monospace;font-size:10px;letter-spacing:.12em}
+body[data-tab="purged"] .state-broadcast{color:#d47e72;border-color:#6c292e}
 </style>
 </head>
 <body>
@@ -170,7 +182,7 @@ body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;backgroun
       <div class="tiny">LOYALTY INDEX : 74.2% / SIMULATED</div>
     </section>
 
-    <div class="state-seal"><strong>秩序・監視・救済</strong>UNITY THROUGH OBSERVATION</div>
+    <div class="state-seal"><strong>秩序・監視・救済</strong>UNITY THROUGH OBSERVATION<div class="state-broadcast"><strong>STATE BROADCAST / 01</strong><br>終身統領 ヴァルク・ゼロ<br>「国家の記憶に終わりはない」<br><span class="tiny">公認語録・架空世界の記録</span></div></div>
     <section class="panel">
       <div class="label">監視局 / CONTROL ACCESS</div>
       <div class="stack" id="modeStack">
@@ -342,7 +354,7 @@ body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;backgroun
   function fmtSeed(n){return '0x'+(n>>>0).toString(16).padStart(8,'0').toUpperCase()}
   function nowTime(){const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`}
   function randomOf(arr,r){return arr[Math.floor(r()*arr.length)]}
-  function genPost(category='surveillance', manual={}){
+  function basePost(category='surveillance', manual={}){
     const r=randSeed(hash((manual.headline||'')+(manual.body||'')+Date.now()+Math.random()));
     const cat=category, pool=cat==='purged'?[5,7,7,8,10,11]:cat==='censored'?[0,1,5,6,6,8,10,12]:cat==='selflog'?[2,4,5,8,10,11,12]:[0,1,2,3,4,6,9,12];
     const sector=manual.sector??(manual.user?0:randomOf(pool,r));
@@ -356,6 +368,67 @@ body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;backgroun
     const signalSeed=hash(cat+headline+subline+body+idv+user+sector);
     return {uid:'P'+Date.now().toString(36)+Math.random().toString(36).slice(2,9),signalSeed,sector,category:cat,user,nodeId:idv,channel:manual.channel||randomOf(script.channels,r)+' / '+domain.code,headline,subline,body,time:nowTime(),tone:[randomOf(JP_CH,r),randomOf(JP_CH,r)],likes:Math.floor(r()*480),echoes:Math.floor(r()*90),manual:!!manual.user,status:cat==='purged'?'ARCHIVED':cat==='censored'?'FILTERED':cat==='selflog'?'PRIVATE':'VISIBLE'};
   }
+
+  // Fictional state media. Each dossier preserves competing accounts of one event.
+  // Entries: sector, official broadcaster, slogan, leader quotation, official account, contradiction.
+  const STATE_DOSSIERS=[
+    [0,'統領府・永久演説記録院','国家の記憶に終わりはない','私の声が途絶えても、国家は私の声で答えるだろう。','統領の全演説を国民端末へ恒久配信する決議が採択された。','録音には拍手しかなく、演説そのものは収録されていなかった。'],
+    [0,'国民一致宣伝総局','全員が賛成した','反対者がいないのではない。反対という記録が存在しないのだ。','国民一致の日の承認率は100%と発表された。','投票画面には賛成と再確認の二つしかなかった。'],
+    [0,'国家肖像認証委員会','統領の眼を忘れるな','国家が君を見る時、君は初めて公的な存在になる。','全公共端末の統領肖像が認証用の新画像に更新された。','肖像の目だけが夜間に動き、私の市民番号を呼んだ。'],
+    [1,'未来判決公報社','明日の無罪は保証されない','未来の罪を知りながら放置することを、我々は自由とは呼ばない。','予測裁判の判決を事前通知する制度が開始された。','判決書の日付は私が生まれる三年前だった。'],
+    [2,'模範家庭映像局','家庭にも国家の朝が来る','国家は扉の外に立つものではない。すでに君の家族の一員である。','全居住区で模範家庭の朝礼映像を同時放送した。','映像に映る家族は、先週から誰も帰っていない隣の部屋の住人だった。'],
+    [2,'国営安眠広報庁','夢にも認可番号を','眠っている間も、市民であることを忘れてはならない。','認可された睡眠記録の保存期間が延長された。','夢の申告書には、私が見ていない夢が記入済みだった。'],
+    [3,'統領聖語編纂院','救済は署名から始まる','救済の門を開く鍵は祈りではなく、認証である。','新しい公認祈祷文が全礼拝端末に配布された。','祖母の祈りは古い署名を含むという理由で再生できなかった。'],
+    [3,'国営恩寵放送局','神の眼と国家の眼','天上の裁きが沈黙するなら、地上の記録がそれを引き継ぐ。','公認教区は統領の語録を新しい教義注釈に追加した。','古い聖典の余白に、注釈以前の神の名前が残っていた。'],
+    [4,'国民奉仕宣伝公社','休息も国家の資産','君の一日は君だけのものではない。国家の時間の一部である。','奉仕達成率の更新を祝う式典が各工場で放送された。','表彰された労働者の席はすべて空席だった。'],
+    [4,'国家幸福指数報道院','幸福は数値で証明せよ','幸福であるという宣言は、幸福の証明ではない。','幸福指数が過去最高値を更新したと発表された。','私の端末では悲しみの申告欄が消えていた。'],
+    [5,'正史普及中央放送','過去は一つでなければならない','歴史が国家に矛盾する時、誤っているのは歴史である。','公認史第七改訂版の配信が完了した。','父の写真から父だけが消え、背景の椅子はそのままだった。'],
+    [5,'国立記念日再編局','昨日を訂正せよ','我々は過去を変えているのではない。過去を正しく発見している。','旧暦に残る非公認記念日を統合した。','昨日まで誕生日だった日が、今日から存在しない日になった。'],
+    [6,'公認語彙宣伝院','正しい言葉だけが残る','言葉の数が減るほど、国家への理解は完全になる。','新辞書の配布に伴い、不要語彙の整理が完了した。','「なぜ」という語の検索結果が「承認」に置き換わっていた。'],
+    [7,'最終記録広報端末','終末に異議はない','国家の記録に残らぬ者を、国家は失うことができない。','失効した市民番号を公的記録から除外したと発表された。','無人の放送局が今夜も削除済みの市民名を読み上げている。'],
+    [8,'国営再教育報道室','異常は理解不足である','国家が理解できない心は、まだ国家を理解していない。','適合再審査施設から改善報告が送信された。','改善報告の署名は全員同じ筆跡だった。'],
+    [9,'全域演説中継協会','聞こえぬ声にも忠誠を','君が放送を切っても、放送が君を聞くことは止まらない。','統領の定時演説を全通信圏へ再送した。','電源を抜いた受信機からも同じ演説が聞こえた。'],
+    [9,'国家祝祭映像制作院','歓喜は国民の義務','我々の勝利を祝う声は、勝利より先に存在する。','祝祭映像の視聴率は全市民に達したと発表された。','広場の歓声は無人の建物に設置されたスピーカーから流れていた。'],
+    [10,'非公認放送復元機','消えた声が戻ってくる','国家の外に真実はない。あるのは未登録の雑音だけだ。','未承認信号域の全回線が沈黙したと公報が伝えた。','沈黙とされた周波数に、統領の初期演説と異なる音声が残っていた。'],
+    [11,'旧都市統合記念公社','旧世界は存在しなかった','過去の都市を懐かしむ者は、現在の都市にまだ到着していない。','旧都市の全地名が現行行政区へ統合された。','廃駅の案内板には、今日も存在しない都市への列車が表示される。'],
+    [12,'外縁統一報道庁','境界の外に答えはない','我々の世界の外にあるものは、我々の世界の誤差である。','外縁通信の安全確認が完了したと宣言された。','境界の向こうから、こちらと同じ統領の声で異なる演説が届いた。']
+  ];
+  const EDITION_LABEL={leader:'♜ 統領府公式語録 / SUPREME ADDRESS',broadcast:'▣ 国家宣伝 / STATE PROPAGANDA',revision:'△ 報道訂正 / RESTRICTED RECORD',witness:'◎ 市民の私記 / PRIVATE WITNESS',archive:'∅ 失効放送 / LOST TRANSMISSION'};
+  const EDITION_MODES={surveillance:['leader','broadcast','broadcast'],censored:['revision'],purged:['archive'],selflog:['witness']};
+  const EDITION_CHANNEL={leader:'SUPREME ADDRESS',broadcast:'STATE PROPAGANDA',revision:'REVISION NOTICE',witness:'PRIVATE WITNESS',archive:'LOST BROADCAST'};
+  const EDITION_TAILS={
+    leader:['国営放送・演説抜粋。','統領府認証済み語録より。','公認記録から再送。'],
+    broadcast:['国営広報はこれを歴史的成果と称した。','各局は同じ見出しを配信した。','拍手の音声は公式素材が使用された。'],
+    revision:['訂正前の版は閲覧できません。','差分は公認記録に存在しません。','原文の照合要求は保留中です。'],
+    witness:['この記録が明日も残っているか分からない。','公報にはこのことが載っていない。','誰にも話していない。'],
+    archive:['発信者の戸籍は失効済み。','復元された音声の末尾に無音が残る。','受信確認のみが継続している。']
+  };
+  function editorialPost(cat,manual={}){
+    const r=randSeed(hash('BROADCAST'+Date.now()+Math.random()));
+    const mode=manual.edition||randomOf(EDITION_MODES[cat],r);
+    const available=STATE_DOSSIERS.filter(d=>manual.sector===undefined||d[0]===manual.sector);
+    const d=randomOf(available.length?available:STATE_DOSSIERS,r);
+    const [sector,org,slogan,quote,official,contradiction]=d;
+    const serial='D'+String(STATE_DOSSIERS.indexOf(d)+1).padStart(2,'0');
+    const issue=serial+' / '+String(1000+Math.floor(r()*9000));
+    const variants={
+      leader:['終身統領 ヴァルク・ゼロ',slogan,'終身統領公式語録 / '+serial,'「'+quote+'」—— 終身統領 ヴァルク・ゼロ。'],
+      broadcast:[org,slogan,randomOf(['偉大なる国家の新たな成果','公認広報 / 全域同時配信','国家統合記念報道'],r),official],
+      revision:['言語衛生局・'+org+'監査班',randomOf(['公報の原文を訂正しました','非承認の事実を検出','この記録は修正されました'],r),slogan+' / 原文照合不可','公認見出し「'+slogan+'」に関連する記録を再分類。回収断片：「'+contradiction+'」'],
+      witness:['市民 '+DOMAINS[sector].code+'-'+String(1000+Math.floor(r()*9000)),randomOf(['公報と違うことが起きた','私は覚えている','誰がこの記録を読むのか'],r),slogan+' / 非公開記録','今日の放送は「'+slogan+'」だった。'+contradiction],
+      archive:['[失効] '+org,randomOf(['最後の放送は終わらない','記録に存在しない声','誰もいない祝祭'],r),slogan+' / 残留信号','回収された断片：「'+contradiction+'」']
+    };
+    const [user,headline,subline,body]=variants[mode];
+    const p=basePost(cat,{sector,headline,subline,body:body+' '+randomOf(EDITION_TAILS[mode],r)+' ['+issue+']',channel:EDITION_CHANNEL[mode]+' / '+DOMAINS[sector].code});
+    p.user=user;p.kind=mode;p.dossier=serial;p.manual=false;
+    p.signalSeed=hash(cat+p.headline+p.subline+p.body+p.nodeId+p.user+p.sector);
+    return p;
+  }
+  function genPost(category='surveillance',manual={}){
+    if(manual.edition || (!manual.user&&!manual.headline&&!manual.body&&Math.random()<.56))return editorialPost(category,manual);
+    return basePost(category,manual);
+  }
+
   function sectorOf(p){return Number.isInteger(p.sector)&&DOMAINS[p.sector]?p.sector:0;}
 
   function starterPosts(){
@@ -369,7 +442,7 @@ body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;backgroun
   function loadPosts(){
     let loaded=[];
     if(storageOK){try{loaded=JSON.parse(localStorage.getItem(storageKey)||'[]')||[]}catch(e){loaded=[]}}
-    posts=[...starterPosts(),...DOMAINS.flatMap((d,i)=>i?[genPost(i===7?'purged':i===6?'censored':i===10?'selflog':'surveillance',{sector:i}),genPost('purged',{sector:i}),genPost('censored',{sector:i}),genPost('selflog',{sector:i})]:[]),...Object.keys(CAT_INFO).map(cat=>genPost(cat,{sector:0})),...loaded.filter(p=>p&&CAT_INFO[p.category])].slice(-100).reverse();
+    posts=[...starterPosts(),...DOMAINS.flatMap((d,i)=>i?[genPost(i===7?'purged':i===6?'censored':i===10?'selflog':'surveillance',{sector:i}),genPost('purged',{sector:i}),genPost('censored',{sector:i}),genPost('selflog',{sector:i})]:[]),...Object.keys(CAT_INFO).map(cat=>genPost(cat,{sector:0})),...['leader','broadcast','revision','witness','archive'].map((edition,i)=>genPost(['surveillance','surveillance','censored','selflog','purged'][i],{edition,sector:0})).reverse(),...loaded.filter(p=>p&&CAT_INFO[p.category])].slice(-100).reverse();
     if(!posts.length)posts=starterPosts().reverse();
     selectedId=posts[0]?.uid||null;
   }
@@ -381,7 +454,7 @@ body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;backgroun
 
   const feed=$('#feed');
   function visiblePosts(){
-    return posts.filter(p=> (focusFilter===null||sectorOf(p)===focusFilter) && (currentTab==='all'||p.category===currentTab) && (!query || [p.user,p.nodeId,p.channel,p.headline,p.subline,p.body,DOMAINS[sectorOf(p)].name].join(' ').toLowerCase().includes(query.toLowerCase())) );
+    return posts.filter(p=> (focusFilter===null||sectorOf(p)===focusFilter) && (currentTab==='all'||p.category===currentTab) && (!query || [p.user,p.nodeId,p.channel,p.headline,p.subline,p.body,p.dossier,EDITION_LABEL[p.kind],DOMAINS[sectorOf(p)].name].join(' ').toLowerCase().includes(query.toLowerCase())) );
   }
   function renderFeed(){
     const list=visiblePosts();
@@ -391,9 +464,9 @@ body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;backgroun
     if(!list.length){feed.innerHTML='<div class="empty">該当する投稿がありません。</div>';return}
     feed.innerHTML=list.map(p=>{
       const cat=CAT_INFO[p.category];
-      return `<article class="post ${selectedId===p.uid?'selected':''}" data-category="${p.category}" data-id="${p.uid}">
+      return `<article class="post ${selectedId===p.uid?'selected':''}" data-category="${p.category}" data-kind="${p.kind||'ordinary'}" data-id="${p.uid}">
         <div class="phead">
-          <div class="avatar" style="color:${cat.accent};border-color:${cat.accent}55">${cat.avatar}</div>
+          <div class="avatar" style="color:${cat.accent};border-color:${cat.accent}55">${p.kind==='leader'?'♜':cat.avatar}</div>
           <div class="pmeta">
             <div class="name">${escapeHtml(p.user)}</div>
             <div class="idline">${escapeHtml(p.nodeId)} // ${escapeHtml(CAT_INFO[p.category].label)} // ${escapeHtml(p.channel)}</div>
@@ -401,6 +474,7 @@ body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;backgroun
           <div class="ptime">${p.time}</div>
         </div>
         <div class="sector-tag" style="--sector-color:${DOMAINS[sectorOf(p)].color}">◆ ${escapeHtml(DOMAINS[sectorOf(p)].name)} / ${DOMAINS[sectorOf(p)].shape}</div>
+        ${EDITION_LABEL[p.kind]?`<div class="edition-mark">${escapeHtml(EDITION_LABEL[p.kind])} / ${escapeHtml(p.dossier)}</div>`:''}
         <div class="board">
           <div class="symbol">${cat.symbol}</div>
           <div class="channel">${escapeHtml(p.channel)}</div>
@@ -439,13 +513,14 @@ body[data-tab="purged"] .sector-tag{color:#f17c76;border-color:#a94549;backgroun
     posts=posts.slice(0,180);
     if(save && post.user==='自己記録端末') saveUserPosts();
     $('#lastSignalLabel').textContent=post.nodeId;
-    $('#systemBox').innerHTML=`<b>SYS //</b> ${SYSTEM_MESSAGES[Math.floor(Math.random()*SYSTEM_MESSAGES.length)]} <span class="${CAT_INFO[post.category].cls}">${CAT_INFO[post.category].label}</span> / ${escapeHtml(post.nodeId)}`;
+    $('#systemBox').innerHTML=`<b>SYS //</b> ${post.kind==='leader'?'統領府からの優先放送を受信。':post.kind==='broadcast'?'国家広報を各通信圏へ同期中。':SYSTEM_MESSAGES[Math.floor(Math.random()*SYSTEM_MESSAGES.length)]} <span class="${CAT_INFO[post.category].cls}">${CAT_INFO[post.category].label}</span> / ${escapeHtml(post.nodeId)}`;
     renderFeed();
     if(save || !posts.some(p=>p.uid===selectedId)) { if(visiblePosts().includes(post))selectPost(post.uid,false); }
     if(morph) {fractal.absorbSeed(post.signalSeed, post.category, post); retuneSector(post);}
   }
 
-  function scheduleAuto(){clearTimeout(autoTimer); autoTimer=setTimeout(()=>{const cats=['surveillance','surveillance','censored','purged','selflog']; addPost(genPost(cats[Math.floor(Math.random()*cats.length)]),{save:false}); scheduleAuto();}, 5200 + Math.random()*5200)}
+  let broadcastCounter=0;
+  function scheduleAuto(){clearTimeout(autoTimer); autoTimer=setTimeout(()=>{const cats=['surveillance','surveillance','censored','purged','selflog']; const force=++broadcastCounter%4===0; const p=force?genPost('surveillance',{edition:broadcastCounter%8===0?'leader':'broadcast'}):genPost(cats[Math.floor(Math.random()*cats.length)]); addPost(p,{save:false}); scheduleAuto();}, 5200 + Math.random()*5200)}
 
   $$('#tabs button').forEach(btn=>btn.addEventListener('click',()=>{currentTab=btn.dataset.tab; document.body.dataset.tab=currentTab; $('#feedNotice').textContent=currentTab==='purged'?'閲覧権限：終末記録層　｜　対象者は永久に通信権を失いました。':'閲覧権限：市民級 07　｜　非承認の思想は記録から除外されます。'; $$('#tabs button').forEach(b=>b.classList.toggle('active',b===btn)); $('#tickerText').textContent=currentTab==='purged'?'最終審判 // 応答なし // 削除された市民の記録を再送中 // 朝は来ない //':'監視は救済である // 検閲は浄化である // 粛清は沈黙である // 自己記録は逆流する祈りである //'; renderFeed(); const p=visiblePosts()[0]; if(p)selectPost(p.uid,true)}));
   $('#searchInput').addEventListener('input',e=>{query=e.target.value.trim(); renderFeed()});
