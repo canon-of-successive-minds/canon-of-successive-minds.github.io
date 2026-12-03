@@ -306,20 +306,147 @@ const palettes=[['#11120f','#f5efdf','#ffdf28','#ffe837','#b62a46','#fff5f0'],['
 
 const orgPrefixes=['中央','臨時','特別','無人','独立','地下','軌道','統合','臨界','境界','旧世代','未登録','公認','広域','最終','外部','分散','自律'];
 const orgNumbers=['零','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十七','二十三','四十九','七十七','百八'];
+
+/* Institutional naming grammar: profile-specific themes and compatible suffixes.
+   Select one naming pattern, then fit a complete name to the layout budget. */
 const orgProfiles={
- sign:[['終末','救済','福音','黙示','来世','魂','永劫','真理','慈悲','復活','天啓','罪業','最後の審判','絶対秩序'],['告知','放送','布教','普及','認証','監査','伝播','記録','配信','保全','審問'],['会','教会','協会','機構','財団','公社','教団','聖務院','放送局','評議会','連盟']],
- ofuda:[['電子','電脳','量子','神託','魂識別','霊的通信','夢境界','祭祀','祈祷','鎮魂','複製魂','人格','無線','存在'],['加護','浄化','照合','祈願','封印','保全','鎮静','転送','認証','同期'],['院','神社','祭祀院','神務局','管理局','協会','研究所','神殿','奉賛会','事業団']],
- admin:[['公共魂','記憶資産','感情','人格','意識','自由意志','都市','人類','複製知性','神経帯域','幸福','夢','存在証明','時間'],['管理','監督','監査','規格','整流','配給','回収','順守','再教育','検閲','保護','資産評価'],['庁','省','局','委員会','公社','機構','監察室','センター','事業団','評議会']],
- wide:[['都市','地下街','軌道居住区','記憶保管区','公共回線','避難区','境界領域','居住区','無人区','礼拝回廊','夢境','人格市場'],['広報','交通','接続','配給','治安','保守','案内','巡回','管理'],['局','公社','管理組合','事業団','監督庁','協会','共同体','連絡所']],
- omen:[['未来','運命','神託','予兆','因果','幸運','凶兆','時間','未発生事象','奇跡','祈願','観測','救済','確率','不可知領域'],['予測','観測','照合','配給','統計','審査','祭祀','解釈','編纂','校正','検証','監視'],['庁','院','局','研究所','評議会','観測所','神務局','事業団','機構','協会']],
- raw:[['未確認信号','未知知性','断絶回線','神託機','消失記憶','旧規格','深層信号','原本不明','未登録人格','残響','空白領域','外部ノード'],['受信','復元','監視','記録','照合','解析','保全','観測','検証'],['端末局','観測所','研究室','保管庫','監査室','通信局','記録院','分室','機構']]
+ sign:{
+ groups:[
+ [['終末','黙示','福音','天啓','最後の審判','来世','永劫'],['告知','予告','伝播','配信','放送'],['局','協会','機構','公社','財団','連盟']],
+ [['救済','魂','罪業','真理','慈悲','復活','絶対秩序'],['認証','監査','審査','記録','保全','審問'],['院','機構','評議会','聖務院','管理局']],
+ [['終末','福音','救済','黙示','来世','真理'],['布教','普及','伝承','教化'],['会','教会','教団','宣教団','奉賛会','協会']]],
+ infra:['finance','welfare','business','delivery','disposal','cemetery'],faith:['mission','shrine','order'],
+ departments:['苦情受付窓口','教義審査室','異端対策室','終末告知課','原本保管庫','第零分室','巡回布教班','配信統制室'],
+ themes:['終末','救済','福音','黙示','来世','魂','信仰','最後の審判'],weights:[42,24,16,7,8,3,0]},
+ ofuda:{
+ groups:[
+ [['電子','電脳','量子','神託','魂識別','霊的通信','無線','夢境界'],['照合','同期','転送','認証','保全'],['機構','研究所','管理局','協会','神務局','事業団']],
+ [['祭祀','祈祷','鎮魂','複製魂','人格','存在','神託'],['封印','鎮静','保全','浄化','加護'],['院','神社','神殿','祭祀院','管理局','奉賛会']]],
+ infra:['business','welfare','delivery','cemetery','finance'],faith:['shrine','order','mission'],
+ departments:['原本保管庫','封印管理課','祈祷受付窓口','祭祀監査室','異端対策室','第零分室','地下出張所','再審査室'],
+ themes:['電子祭祀','祈祷','神託','魂識別','霊的通信','鎮魂','加護','存在証明'],weights:[40,12,17,6,8,17,0]},
+ admin:{
+ groups:[
+ [['公共魂','記憶資産','感情','人格','意識','自由意志','複製知性','神経帯域','存在証明'],['管理','監督','監査','規格','保護','資産評価','照合'],['庁','省','局','委員会','機構','監察室','査察院','総監部']],
+ [['市民人格','都市','人類','幸福','夢','自由意志','記憶資産'],['配給','回収','徴収','再教育','検閲','執行','順守'],['庁','局','委員会','事業団','センター']],
+ [['人格','感情','思想','自由意志','公共魂','存在証明'],['審査','裁定','適格審査','異議審査'],['審判所','査察院','評議会']],
+ [['思想','感情','記憶','信仰','神経帯域'],['監視','統制','監査'],['保安庁','総監部','検閲局']]],
+ infra:['finance','welfare','business','disposal','health','delivery','transport','lost'],faith:[],
+ departments:['第一課','特別査察班','苦情受付窓口','地下出張所','再審査室','原本保管庫','異端対策室','第零分室','徴収第二課','適格審査窓口','記録抹消班','執行監督室'],
+ themes:['記憶','感情','人格','自由意志','治安','電子祭祀','存在証明','神経帯域','市民適格'],weights:[38,30,20,6,6,0,0]},
+ wide:{
+ groups:[
+ [['都市','地下街','軌道居住区','記憶保管区','避難区','居住区','無人区','礼拝回廊'],['広報','交通','配給','治安','巡回','管理','保守'],['局','公社','管理組合','事業団','監督庁','連絡所']],
+ [['公共回線','境界領域','夢境','人格市場','神経帯域'],['接続','保全','監視','案内','登録'],['局','公社','機構','協会','共同体','連絡所']]],
+ infra:['transport','delivery','disposal','lost','health','finance','welfare','business','cemetery'],faith:[],
+ departments:['地下出張所','遺失物窓口','第一課','巡回管理班','苦情受付窓口','第零分室','再配給窓口','回線保守班','境界連絡所'],
+ themes:['都市治安','公共回線','交通','記憶','人格','避難','配給','境界管理'],weights:[32,39,17,6,6,0,0]},
+ omen:{
+ groups:[
+ [['未来','運命','神託','予兆','因果','凶兆','時間','未発生事象','確率','不可知領域'],['予測','観測','照合','統計','審査','解釈','検証','監視'],['庁','院','研究所','観測所','機構','評議会','協会']],
+ [['幸運','奇跡','祈願','救済','神託','未来'],['配給','編纂','校正','祭祀','保全'],['局','院','神務局','事業団','機構']]],
+ infra:['finance','welfare','business','cemetery'],faith:['order','shrine','mission'],
+ departments:['予兆審査室','神託保管庫','原本保管庫','第零分室','因果監査班','再審査室','予測統計課','祈願受付窓口'],
+ themes:['未来','因果','運命','神託','確率','未発生事象','救済','予兆'],weights:[42,12,16,6,8,16,0]},
+ raw:{
+ groups:[
+ [['未確認信号','未知知性','断絶回線','神託機','消失記憶','旧規格','深層信号','原本不明','未登録人格','残響','空白領域','外部ノード'],['受信','復元','監視','記録','照合','解析','保全','観測','検証'],['端末局','観測所','研究室','保管庫','監査室','通信局','記録院','分室','機構']],
+ [['消失人格','未送信電文','無署名記録','第零時刻','欠番信号'],['回収','保全','照合','記録'],['管理局','監査室','保管庫','通信局','機構']]],
+ infra:['delivery','lost','disposal','business'],faith:[],
+ departments:['原本保管庫','第零分室','未応答記録室','地下出張所','再審査室','残響受信班','欠番処理課'],
+ themes:['未確認信号','断絶回線','消失記憶','原本不明','残響','空白領域','未登録人格'],weights:[22,8,12,9,5,0,44]}
 };
-function organization(profile){
- const p=orgProfiles[profile]||orgProfiles.admin;
- const base=pick(p[0])+pick(p[1])+pick(p[2]);
- if(chance(.34))return '第'+pick(orgNumbers)+base;
- if(chance(.57))return pick(orgPrefixes)+base;
+const orgInfrastructure={
+ finance:[
+ [['記憶','人格資産','来世資産','自由意志','魂資産'],['信託銀行','信用金庫']],
+ [['来世','因果災害','記憶消失','人格喪失'],['損害保険']]],
+ welfare:[
+ [['来世','救済','鎮魂','遺留記憶','死後生活'],['互助会','共済組合']],
+ [['人格配給','公共魂','記憶配給','仮想来世'],['生活協同組合']]],
+ business:[[['記憶回収','魂識別','電子祭祀','終末予測','人格保全','来世配信','神託通信','自由意志管理','残響復元'],['株式会社','公社']]],
+ disposal:[
+ [['感情','記憶','人格残渣','廃棄記録'],['清掃局','リサイクルセンター']],
+ [['未登録人格','記憶残渣','失効記録','廃棄魂','旧世代端末'],['最終処分場','焼却場']]],
+ health:[[['感情衛生','人格衛生','精神帯域','記憶衛生','信仰衛生'],['保健所','衛生管理センター']]],
+ delivery:[[['未送信電文','記憶転送','来世通信','神託配信','死後通信','残響'],['郵便局','配送公社']]],
+ transport:[[['死後移送','人格移送','軌道居住区','記憶移送','来世連絡'],['旅客鉄道','交通公社']]],
+ lost:[[['記憶','原本','名前','人格','未送信電文','魂'],['遺失物取扱所','返還窓口']]],
+ cemetery:[[['複製魂','無縁人格','死後記録','電子鎮魂','未帰還者'],['霊園管理組合']]]
+};
+const orgFaith={
+ mission:[[['終末福音','電子福音','黙示伝承','救済教義','来世信仰','神託伝承'],['宣教団','教区','修道会','教団']]],
+ shrine:[
+ [['電脳鎮魂','魂識別','因果鎮護','電子祈祷','神託照合','来世祈願','記憶保全'],['講','護持会','奉賛会','総本山','別院','大社']],
+ [['未帰還魂鎮護','電子来世鎮護','未発生事象鎮護','消失記憶鎮魂'],['祠']]],
+ order:[[['因果観測','黙示編纂','原本保全','不可知領域','未来神託','電子祭祀','終末予兆'],['秘儀結社','修道会','護持会','講']]]
+};
+const orgEnforcement=[
+ [['人格','記憶','感情','自由意志','信仰','公共魂'],['徴収局','検閲局','再教育センター']],
+ [['市民適格','存在証明','人格資産','異端','神経帯域'],['査察院','執行局','審判所','保安庁','総監部']]
+];
+const orgPlaces=['日本','全国','新東京','中央区','広域','旧首都','第零教区','軌道都市'];
+const orgRawSubjects=['消失記憶','未知知性','未確認信号','神託機','断絶回線','欠番人格','未送信電文','空白領域','原本不明','最後の応答','残響'];
+const orgJointEnds=['合同調整会議','連絡協議会','共同監査機構','合同審査委員会','共同保全協議会','合同対策本部'];
+const orgPatternNames=['basic','infra','department','code','joint','faith','broken'];
+function orgJoin(left,right){
+ for(let n=Math.min(left.length,right.length,5);n>=2;n--){
+  if(left.endsWith(right.slice(0,n)))return left+right.slice(n);
+ }
+ return left+right;
+}
+function orgPrefix(base,profile){
+ const prefixes=profile==='raw'?['旧世代','未登録','外部','無人','境界','自律']:orgPrefixes.filter(x=>!['未登録','無人','旧世代'].includes(x));
+ if(chance(.35))return '第'+pick(orgNumbers)+base;
+ if(chance(.75))return orgJoin(pick(prefixes),base);
  return base;
+}
+function orgPair(groups){const [subjects,suffixes]=pick(groups);return orgJoin(pick(subjects),pick(suffixes))}
+function orgBase(p,profile,prefix=true){
+ let base;
+ if(profile==='admin'&&chance(.20))base=orgPair(orgEnforcement);
+ else{const [subjects,functions,kinds]=pick(p.groups);base=orgJoin(orgJoin(pick(subjects),pick(functions)),pick(kinds))}
+ return prefix?orgPrefix(base,profile):base;
+}
+function orgPattern(p){
+ let n=Math.random()*100;
+ for(let i=0;i<p.weights.length;i++){n-=p.weights[i];if(n<0)return orgPatternNames[i]}
+ return 'basic';
+}
+function orgCandidate(p,profile,pattern){
+ if(pattern==='infra'){
+  const base=orgPair(orgInfrastructure[pick(p.infra)]);
+  const region=chance(.65)?pick(D.place):pick(orgPlaces);
+  return region+(D.place.includes(region)?' ':'')+base;
+ }
+ if(pattern==='department')return orgBase(p,profile,chance(.52))+' '+pick(p.departments);
+ if(pattern==='code'){
+  const code=Array.from({length:rnd(2,4)},()=>pick('ABCDEFGHIJKLMNOPQRSTUVWXYZ')).join(''),base=orgBase(p,profile,false);
+  return chance(.6)?'['+code+'-'+String(rnd(0,99)).padStart(2,'0')+'] '+base:code+'・'+base;
+ }
+ if(pattern==='joint'){
+  const first=pick(p.themes),second=pick(p.themes.filter(x=>x!==first));
+  return first+'・'+second+pick(orgJointEnds);
+ }
+ if(pattern==='faith'){
+  const base=orgPair(orgFaith[pick(p.faith)]);
+  return base.length<10?'第'+pick(orgNumbers)+base:chance(.8)?orgPrefix(base,profile):base;
+ }
+ if(pattern==='broken'){
+  const s=pick(orgRawSubjects);
+  return pick(['かつての'+s+'機構',s+'通信局（応答なし）',s+'管理省（廃止済）','旧'+s+'管理庁 跡地管理','無人の'+s+'回収公社','[削除済]'+s+'委員会','あなたのための'+s+'記録室',s+'保管庫（原本消失）','閉鎖済み'+s+'観測所',s+'監査室（管理者不在）','存在しなかった'+s+'記録院',s+'受信局（送信者不明）']);
+ }
+ return orgBase(p,profile);
+}
+function organization(profile){
+ const key=Object.prototype.hasOwnProperty.call(orgProfiles,profile)?profile:'admin',p=orgProfiles[key],pattern=orgPattern(p);
+ let fallback='';
+ // Prefer 10–24 characters, preserve the whole name, never truncate a suffix.
+ for(let i=0;i<12;i++){
+  const name=orgCandidate(p,key,pattern),len=Array.from(name).length;
+  if(len>=10&&len<=24)return name;
+  if(len<=28&&(!fallback||Math.abs(len-17)<Math.abs(Array.from(fallback).length-17)))fallback=name;
+ }
+ return fallback||('中央'+p.themes[0]+'記録管理機構');
 }
 
 const labels={sign:'終末告知 / FINAL NOTICE',ofuda:'電子祭祀 / DIGITAL TALISMAN',admin:'中央広報 / CIVIC DIRECTIVE',wide:'公共掲示 / DISTRICT BULLETIN'};
