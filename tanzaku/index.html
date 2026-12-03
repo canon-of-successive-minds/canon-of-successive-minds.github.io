@@ -213,6 +213,28 @@ html{overflow-anchor:none;scroll-behavior:auto;scrollbar-gutter:stable}
 #gallery>.wide .headline{font-size:clamp(25px,3vw,35px)}
 #flow-status{color:#9ab9ab;font-size:10px;white-space:normal}
 #flow-status.flow-wait{color:#dfbd83}
+
+/* Clearance seals and permanently redacted displays. */
+.device[data-clearance="certified"] .badge{border:3px double currentColor;padding:1px 5px}
+.device[data-clearance="qualified"] .badge{border-style:dashed}
+.device[data-clearance="approved"] .badge{background:var(--accent);color:var(--ink);font-weight:900}
+.device[data-clearance="endorsed"] .badge{border-left-width:4px}
+.device[data-clearance="proven"] .badge{border-bottom-width:3px}
+.device[data-clearance="validated"] .badge{background:#ffffff12;letter-spacing:.09em}
+.device.sealed{border-color:#876258}
+.device.sealed.restricted{border-color:#a4925d}
+.sealed .screen{overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);isolation:isolate;background:#101417}
+.sealed .security-pixels{display:block;width:100%;height:auto;grid-area:1/1;align-self:stretch;image-rendering:pixelated;shape-rendering:crispEdges}
+.sealed .security-overlay{grid-area:1/1;z-index:1;display:flex;flex-direction:column;justify-content:space-between;min-width:0;pointer-events:none;padding:10px;gap:14px}
+.sealed .security-top,.sealed .security-bottom{align-self:stretch;display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;background:#090b0de8;color:#c9c8bc;padding:6px 7px;font-size:9px;overflow-wrap:anywhere;border:1px solid #827d6c}
+.sealed .security-stamp{align-self:stretch;margin:auto 0;padding:16px 7px;text-align:center;background:#100a0bef;color:#ffd5c3;border:3px double #f28375;box-shadow:0 0 0 4px #100a0bcc,0 6px 18px #0009;overflow-wrap:anywhere}
+.sealed.restricted .security-stamp{background:#151307ef;border-color:#d5bc65;color:#ffe5a1}
+.sealed .security-en{font:900 clamp(19px,2.3vw,29px)/1.15 ui-monospace,"Arial Black",monospace;letter-spacing:.065em}
+.sealed .security-ja{font-size:15px;font-weight:900;margin:9px 0 4px;letter-spacing:.12em}
+.sealed .security-detail{font:10px/1.5 ui-monospace,monospace}
+.sealed .security-led{background:#f28c78;box-shadow:0 0 6px #f28c78}
+.sealed.restricted .security-led{background:#e4bf65;box-shadow:0 0 6px #e4bf65}
+.sealed .security-seed{display:none!important}
 </style>
 </head>
 <body>
@@ -221,10 +243,10 @@ html{overflow-anchor:none;scroll-behavior:auto;scrollbar-gutter:stable}
 <div class="terminal-readout" id="terminal-readout" aria-hidden="true"><div class="terminal-indicator"><i></i><span id="terminal-mode">RX / STANDBY</span></div><div class="terminal-line"><span id="terminal-message">搬送波を探索しています…</span><span id="terminal-cursor">▌</span></div><div class="terminal-meta"><span id="terminal-source">NODE: UNASSIGNED</span><span id="terminal-check">CRC: ----</span></div></div>
 <div class="radio-field" id="radio-field" aria-hidden="true"><span class="radio-stream" id="radio-stream-0"></span><span class="radio-stream" id="radio-stream-1"></span><span class="radio-stream" id="radio-stream-2"></span></div>
 <div class="radio-strip" id="radio-strip" aria-hidden="true"><span class="radio-label" id="radio-label">RF / UNKNOWN</span><div class="radio-window" id="radio-window"><span id="radio-text"></span></div></div>
-<header><div class="eyebrow">PUBLIC REVELATION NETWORK // CH. 09 // UNAUTHORIZED RECEPTION</div><h1>終末<span>広報網</span></h1><p class="intro">電子短冊無限生成機 / 祈祷・行政命令・救済広告・未確認電文を受信中。<br>架空の世界観を表現する手続き型生成アートです。識別コードは装飾用です。</p></header>
+<header><div class="eyebrow">PUBLIC REVELATION NETWORK // CH. 09 // UNAUTHORIZED RECEPTION</div><h1>終末<span>広報網</span></h1><p class="intro">電子短冊無限生成機 / 祈祷・行政命令・救済広告・未確認電文を受信中。</p></header>
 <div id="control-dock" class="control-dock"><nav class="toolbar" id="control-panel" aria-label="生成設定">
 <div class="primary-controls"><div class="controls receive-controls"><button id="one" class="receive-primary">受信 +1</button><button id="batch">受信 +8</button></div><div class="controls playback-controls"><button id="auto" aria-pressed="true">自動受信 ON</button><button id="scroll" aria-pressed="false">スクロール OFF</button><button id="motion" aria-pressed="true">演出 ON</button></div><div class="status"><span id="gpu-status" title="紋章描画方式">SVG / STATIC</span> · 受信 <strong id="count">0</strong> / 異常 <strong id="faults">0</strong> / 保持 <strong id="held">0</strong>/48 <span id="flow-status"></span></div></div>
-<details class="advanced" id="advanced"><summary>特殊札・詳細設定</summary><div class="advanced-body"><div class="special-controls"><label for="special-type">特殊札</label><select id="special-type"><option value="random">異常札（ランダム）</option><option value="noise">ノイズ札</option><option value="hex">HEXダンプ札</option><option value="collapse">構文崩壊札</option><option value="doom">終末札</option><option value="misfortune">大凶札</option><option value="prophecy">不気味な予言札</option><option value="fortune">奇怪な幸運札</option></select><button id="special">特殊札を受信</button></div><div class="settings"><label class="setting">系統 <select id="mode"><option value="mixed">混線 / 全系統</option><option value="sign">終末看板</option><option value="ofuda">電子御札</option><option value="admin">中央広報</option><option value="wide">都市掲示</option></select></label><label class="setting">間隔 <input id="interval" type="range" min="1" max="8" value="3" step="1"><span id="seconds">3秒</span></label><label class="setting">異常率 <input id="rate" type="range" min="0" max="100" value="8" step="1"><span id="percent">8%</span></label><button id="clear" class="clear-control">札を消去</button></div></div></details></nav><button type="button" id="control-tab" class="control-tab" aria-controls="control-panel" aria-expanded="true" aria-label="設定パネルを開閉">▾ CONTROL / 設定</button></div>
+<details class="advanced" id="advanced"><summary>特殊札・詳細設定</summary><div class="advanced-body"><div class="special-controls"><label for="special-type">特殊札</label><select id="special-type"><option value="random">異常札（ランダム）</option><option value="noise">ノイズ札</option><option value="hex">HEXダンプ札</option><option value="collapse">構文崩壊札</option><option value="doom">終末札</option><option value="misfortune">大凶札</option><option value="prophecy">不気味な予言札</option><option value="fortune">奇怪な幸運札</option><option value="classified">機密札 / CLASSIFIED</option><option value="restricted">閲覧制限札 / RESTRICTED</option></select><button id="special">特殊札を受信</button></div><div class="settings"><label class="setting">系統 <select id="mode"><option value="mixed">混線 / 全系統</option><option value="sign">終末看板</option><option value="ofuda">電子御札</option><option value="admin">中央広報</option><option value="wide">都市掲示</option></select></label><label class="setting">間隔 <input id="interval" type="range" min="1" max="8" value="3" step="1"><span id="seconds">3秒</span></label><label class="setting">異常率 <input id="rate" type="range" min="0" max="100" value="8" step="1"><span id="percent">8%</span></label><button id="clear" class="clear-control">札を消去</button></div></div></details></nav><button type="button" id="control-tab" class="control-tab" aria-controls="control-panel" aria-expanded="true" aria-label="設定パネルを開閉">▾ CONTROL / 設定</button></div>
 <main id="gallery" aria-label="受信した電子短冊"></main>
 <script>
 'use strict';
@@ -438,9 +460,58 @@ function uniqueCrest(id,issuer,type,forced){
 }
 function crestPanel(art){return '<div class="art crest-panel"><div class="crest-stage" data-family="'+esc(art.family)+'" data-seed="'+esc(art.gpuSeed)+'">'+art.svg+'<canvas class="crest-gl" width="320" height="168" aria-hidden="true"></canvas></div><div class="crest-caption">'+esc(art.name)+' / '+esc(art.serial)+'</div></div>'}
 
-function makeTag(force=false){if(typeof force==="string")return ["doom","misfortune","prophecy","fortune"].includes(force)?omenTag(force):corruptTag(force);let mode=$('mode').value;if(mode==='mixed')mode=pick(['sign','sign','ofuda','ofuda','admin','wide']);const bad=force||chance(Number($('rate').value)/100);if(bad){const p=Math.random();if(p<.16)return corruptTag('noise');if(p<.32)return corruptTag('hex');if(p<.44)return corruptTag('collapse');if(p<.54)return omenTag('doom');if(p<.66)return omenTag('misfortune');if(p<.78)return omenTag('prophecy');if(p<.90)return omenTag('fortune')}const c=languageContext(),id=hex(8)+'-'+hex(4),agency=organization(bad?'raw':mode),anomaly=newStatus('anomaly',c),art=uniqueCrest(id,agency,bad?'anomaly':mode),code=garble(),pal=bad?pick([palettes[2],palettes[0],palettes[1]]):mode==='sign'?pick([palettes[0],palettes[0],palettes[0],palettes[4]]):pick(palettes),main=sentence(bad?'anomaly':mode,c),sub=sentence(bad?'anomaly':'motto',c),warn=bad?anomaly:sentence('warning',c),aux=sentence('motto',c),vertical=(mode==='ofuda'&&main.length<=30)||(mode==='sign'&&main.length<=20&&chance(.24)),vsize=main.length>23?21:main.length>17?25:main.length>12?29:35,header=mode==='wide'?pick(D.place):agency,tag=document.createElement('article');
-tag.className='device new'+(mode==='wide'?' wide':'')+(bad?' anomaly':'');['--ink','--paper','--accent','--headline','--alert','--alertInk'].forEach((k,i)=>tag.style.setProperty(k,pal[i]));tag.style.setProperty('--vsize',vsize+'px');const ticker=`${bad?anomaly:'PUBLIC REVELATION NETWORK'} // ${aux} // ${id}　　`;const artHTML=crestPanel(art);const msg=`<div class="message${vertical?' vertical':''}">${vertical?`<span class="side">${bad?'異常受信':'祈祷認証'}</span>`:''}<h2 class="headline">${esc(main)}</h2><div class="sub">${esc(sub)}</div></div>`;
-tag.innerHTML=`<div class="bezel"><span>PRN / E-PAPER・09</span><span>${esc(id.slice(0,8))}</span><i class="led${bad?' pulse':''}"></i></div><div class="screen"><div class="band"><div class="micro">${labels[mode]} // ${esc(art.name)}</div><div class="issuer">${esc(header)}</div><span class="badge${bad?' pulse':''}">${bad?'⚠ 異常札 / UNVERIFIED':'認証済 / AUTHORIZED'}</span></div>${mode==='wide'?`<div class="wide-content">${artHTML}${msg}</div>`:artHTML+msg}<div class="decree">${esc(bad?sentence('anomaly',c):aux)}</div><div class="warning">${esc(warn)}</div><div class="code">${barcode(id+code)}<span class="garble">${esc(code)}</span><div class="serial"><span>SIG//${id}</span><span>${bad?'CRC: FAIL':'CRC: '+hex(4)}</span></div></div><div class="foot">${esc(agency)} // ${bad?'発行元不明':'再配布許可待ち'}<br>NOT BEFORE: ${bad?'▒▒▒▒':hex(4)+'.'+hex(2)}</div><div class="ticker" aria-hidden="true"><div class="ticker-inner"><span>${esc(ticker)}</span><span>${esc(ticker)}</span></div></div></div>`;
+
+const normalClearances=[
+ ['authorized','認証済 / AUTHORIZED'],
+ ['certified','認定済 / CERTIFIED'],
+ ['qualified','適格 / QUALIFIED'],
+ ['approved','承認済 / APPROVED'],
+ ['endorsed','推奨済 / ENDORSED'],
+ ['proven','立証済 / PROVEN'],
+ ['validated','検証済 / VALIDATED']
+];
+function securityPixels(id,type){
+ const r=rng(id+'|'+type+'|MASK'),cols=22,rows=52;
+ const dark=['#0a0d10','#171b20','#24282c','#30363b','#42484b','#53585b'];
+ const light=['#6e716c','#92948c','#afb0a4','#c8c8b9','#ddd9c7'];
+ const ink=type==='classified'?['#512b2d','#7d4441','#a26455','#d59a78']:['#4a4224','#6b5e30','#928150','#c3ad69'];
+ let rects='';
+ // Coarse pixels suggest a header, crest, message and identifier band.
+ // No readable underlying payload is embedded.
+ for(let y=0;y<rows;y++){
+  let x=0;
+  while(x<cols){
+   const w=Math.min(cols-x,1+Math.floor(r()*3)),ny=y/rows,nx=(x+w/2)/cols;
+   let p=dark,signal=r();
+   if(ny<.10)p=signal>.52?light:dark;
+   else if(ny<.31){const d=Math.hypot(nx-.50,(ny-.205)*3.4);if(Math.abs(d-.29)<.10||signal>.89)p=ink}
+   else if(ny<.66){if(signal>.69||((y%5===0||y%5===1)&&nx>.12&&nx<.88&&signal>.30))p=signal>.83?ink:light}
+   else if(ny<.73)p=signal>.24?ink:dark;
+   else if(ny<.88)p=(Math.floor(nx*27)+Math.floor(r()*3))%3===0?dark:light;
+   else if(signal>.66)p=light;
+   if(r()<.16)p=dark;
+   const fill=p[Math.floor(r()*p.length)];
+   rects+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="1" fill="'+fill+'"/>';x+=w;
+  }
+ }
+ return '<svg class="security-pixels" viewBox="0 0 '+cols+' '+rows+'" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">'+rects+'</svg>';
+}
+function sealedTag(type){
+ const id=hex(8)+'-'+hex(4),label=type.toUpperCase(),classified=type==='classified',art=uniqueCrest(id,'SEALED',type),tag=document.createElement('article');
+ const level=classified?pick(['Σ-4','Ω-7','C-9','Λ-6']):pick(['R-3','R-5','R-8','Δ-2']);
+ const ja=classified?'機密指定':'閲覧制限',notice=classified?'CLEARANCE REQUIRED':'ACCESS DENIED';
+ tag.className='device new sealed '+type;tag.setAttribute('data-clearance',type);
+ tag.setAttribute('aria-label',ja+' / '+label+' / '+notice);
+ const pal=classified?palettes[4]:palettes[0];
+ ['--ink','--paper','--accent','--headline','--alert','--alertInk'].forEach((k,i)=>tag.style.setProperty(k,pal[i]));
+ tag.style.setProperty('--crt-phase',(-parseInt(id.slice(0,4),16)/65535*13).toFixed(3)+'s');
+ tag.innerHTML='<div class="bezel"><span>PRN / SEALED DOCUMENT</span><span>'+esc(id.slice(0,8))+'</span><i class="led security-led"></i></div><div class="screen">'+securityPixels(id,type)+'<div class="security-overlay"><div class="security-top"><span>'+label+' // LEVEL '+esc(level)+'</span><span>NO DECODE</span></div><div class="security-stamp"><div class="security-en">'+label+'</div><div class="security-ja">'+ja+'</div><div class="security-detail">'+notice+'<br>PAYLOAD REDACTED // CRC: SEALED</div></div><div class="security-bottom"><span>ORIGIN: [REDACTED]</span><span>NOT FOR RELEASE</span></div></div><span class="crest-stage security-seed" data-family="'+esc(art.family)+'" data-seed="'+esc(art.gpuSeed)+'" aria-hidden="true"></span></div>';
+ $('gallery').append(tag);total++;$('count').textContent=total.toLocaleString();$('faults').textContent=errors.toLocaleString();return tag;
+}
+
+function makeTag(force=false){if(force==="classified"||force==="restricted")return sealedTag(force);if(typeof force==="string")return ["doom","misfortune","prophecy","fortune"].includes(force)?omenTag(force):corruptTag(force);let mode=$('mode').value;if(mode==='mixed')mode=pick(['sign','sign','ofuda','ofuda','admin','wide']);const bad=force||chance(Number($('rate').value)/100);if(bad){const p=Math.random();if(p<.16)return corruptTag('noise');if(p<.32)return corruptTag('hex');if(p<.44)return corruptTag('collapse');if(p<.54)return omenTag('doom');if(p<.66)return omenTag('misfortune');if(p<.78)return omenTag('prophecy');if(p<.90)return omenTag('fortune')}if(!bad){const p=Math.random();if(p<.045)return sealedTag('classified');if(p<.09)return sealedTag('restricted')}const clearance=bad?['unverified','⚠ 異常札 / UNVERIFIED']:pick(normalClearances);const c=languageContext(),id=hex(8)+'-'+hex(4),agency=organization(bad?'raw':mode),anomaly=newStatus('anomaly',c),art=uniqueCrest(id,agency,bad?'anomaly':mode),code=garble(),pal=bad?pick([palettes[2],palettes[0],palettes[1]]):mode==='sign'?pick([palettes[0],palettes[0],palettes[0],palettes[4]]):pick(palettes),main=sentence(bad?'anomaly':mode,c),sub=sentence(bad?'anomaly':'motto',c),warn=bad?anomaly:sentence('warning',c),aux=sentence('motto',c),vertical=(mode==='ofuda'&&main.length<=30)||(mode==='sign'&&main.length<=20&&chance(.24)),vsize=main.length>23?21:main.length>17?25:main.length>12?29:35,header=mode==='wide'?pick(D.place):agency,tag=document.createElement('article');
+tag.className='device new'+(mode==='wide'?' wide':'')+(bad?' anomaly':'');tag.setAttribute('data-clearance',clearance[0]);['--ink','--paper','--accent','--headline','--alert','--alertInk'].forEach((k,i)=>tag.style.setProperty(k,pal[i]));tag.style.setProperty('--vsize',vsize+'px');const ticker=`${bad?anomaly:'PUBLIC REVELATION NETWORK'} // ${aux} // ${id}　　`;const artHTML=crestPanel(art);const msg=`<div class="message${vertical?' vertical':''}">${vertical?`<span class="side">${bad?'異常受信':'祈祷認証'}</span>`:''}<h2 class="headline">${esc(main)}</h2><div class="sub">${esc(sub)}</div></div>`;
+tag.innerHTML=`<div class="bezel"><span>PRN / E-PAPER・09</span><span>${esc(id.slice(0,8))}</span><i class="led${bad?' pulse':''}"></i></div><div class="screen"><div class="band"><div class="micro">${labels[mode]} // ${esc(art.name)}</div><div class="issuer">${esc(header)}</div><span class="badge${bad?' pulse':''}">${esc(clearance[1])}</span></div>${mode==='wide'?`<div class="wide-content">${artHTML}${msg}</div>`:artHTML+msg}<div class="decree">${esc(bad?sentence('anomaly',c):aux)}</div><div class="warning">${esc(warn)}</div><div class="code">${barcode(id+code)}<span class="garble">${esc(code)}</span><div class="serial"><span>SIG//${id}</span><span>${bad?'CRC: FAIL':'CRC: '+hex(4)}</span></div></div><div class="foot">${esc(agency)} // ${bad?'発行元不明':'再配布許可待ち'}<br>NOT BEFORE: ${bad?'▒▒▒▒':hex(4)+'.'+hex(2)}</div><div class="ticker" aria-hidden="true"><div class="ticker-inner"><span>${esc(ticker)}</span><span>${esc(ticker)}</span></div></div></div>`;
 tag.style.setProperty('--crt-phase',(-parseInt(id.slice(0,4),16)/65535*13).toFixed(3)+'s');$('gallery').append(tag);total++;if(bad)errors++;$('count').textContent=total.toLocaleString();$('faults').textContent=errors.toLocaleString();return tag}
 
 function noiseArt(seed,style){
