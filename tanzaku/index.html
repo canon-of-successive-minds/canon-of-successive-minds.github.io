@@ -236,7 +236,7 @@ html{overflow-anchor:none;scroll-behavior:auto;scrollbar-gutter:stable}
 .sealed.restricted .security-led{background:#e4bf65;box-shadow:0 0 6px #e4bf65}
 .sealed .security-seed{display:none!important}
 
-/* Declassification overlays do not change the original grid slot height. */
+/* Warning overlays retain the sealed size; decoded documents grow naturally. */
 .sealed .security-gl{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:0;pointer-events:none;image-rendering:pixelated}
 .sealed .security-screen.mosaic-active>.security-gl{display:block}
 .sealed .security-stamp{font:inherit;cursor:pointer;pointer-events:auto;width:100%;border-radius:0}
@@ -263,6 +263,15 @@ html{overflow-anchor:none;scroll-behavior:auto;scrollbar-gutter:stable}
 @keyframes security-jitter{0%,100%{transform:translateX(0)}35%{transform:translateX(-2px)}65%{transform:translateX(2px)}}
 .no-motion .security-gl{display:none!important}
 @media(prefers-reduced-motion:reduce){.security-gl{display:none!important}.security-warning *,.security-warning::before,.security-warning::after{animation:none!important}}
+
+/* Decoded documents participate in the page layout, never an inner scroll box.
+   Keep the existing column width and restore the original mosaic on resealing. */
+.sealed[data-access="open"] .security-screen{display:block;min-width:0;height:auto;max-height:none}
+.sealed[data-access="open"] .security-pixels,.sealed[data-access="open"] .security-gl{display:none!important}
+.sealed[data-access="open"] .security-payload{position:relative;inset:auto;width:100%;height:auto;max-height:none;min-width:0;overflow:visible;overscroll-behavior:auto;scrollbar-gutter:auto}
+.sealed[data-access="open"] .security-payload-bar{position:static}
+.security-payload .security-reseal-bottom{display:block;width:100%;border:0;border-top:1px solid var(--accent);border-radius:0;background:var(--ink);color:var(--accent);padding:10px 8px;font-size:11px}
+.security-payload .security-reseal-bottom:hover{background:#26251f}
 </style>
 </head>
 <body>
@@ -552,11 +561,11 @@ const securityAccess=(()=>{
  function content(rec){
   const {id,type,level,art}=rec,c=languageContext(),issuer=organization('raw'),classified=type==='classified',label=type.toUpperCase();
   const main=sentence(classified?'doom':'prophecy',c),sub=sentence('anomaly',c),detail=sentence(classified?'admin':'motto',c),warn=sentence('warning',c),code=garble();
-  return '<div class="security-payload-bar"><span>'+label+' / 復号済</span><button type="button" class="security-reseal">再封印 ×</button></div><div class="band"><div class="micro">SEALED ARCHIVE // LEVEL '+esc(level)+'</div><div class="issuer">'+esc(issuer)+'</div><span class="badge">'+label+' / DECODED</span></div>'+crestPanel(art)+'<div class="message"><h2 class="headline">'+esc(main)+'</h2><div class="sub">'+esc(sub)+'</div></div><div class="decree">'+esc(detail)+'</div><div class="warning">'+esc(warn)+'</div><div class="code">'+barcode(id+code)+'<span class="garble">'+esc(code)+'</span><div class="serial"><span>SIG//'+esc(id)+'</span><span>CRC: '+hex(4)+'</span></div></div><div class="foot">'+esc(issuer)+' // '+label+' / INTERNAL ONLY</div>';
+  return '<div class="security-payload-bar"><span>'+label+' / 復号済</span><button type="button" class="security-reseal">再封印 ×</button></div><div class="band"><div class="micro">SEALED ARCHIVE // LEVEL '+esc(level)+'</div><div class="issuer">'+esc(issuer)+'</div><span class="badge">'+label+' / DECODED</span></div>'+crestPanel(art)+'<div class="message"><h2 class="headline">'+esc(main)+'</h2><div class="sub">'+esc(sub)+'</div></div><div class="decree">'+esc(detail)+'</div><div class="warning">'+esc(warn)+'</div><div class="code">'+barcode(id+code)+'<span class="garble">'+esc(code)+'</span><div class="serial"><span>SIG//'+esc(id)+'</span><span>CRC: '+hex(4)+'</span></div></div><div class="foot">'+esc(issuer)+' // '+label+' / INTERNAL ONLY</div><button type="button" class="security-reseal-bottom">再封印 / RESEAL ×</button>';
  }
  function reveal(rec){
-  if(!rec.generated){rec.payload.innerHTML=content(rec);rec.payload.querySelector('.security-reseal').addEventListener('click',()=>close(rec.tag));rec.generated=true}
-  set(rec,'open');rec.payload.scrollTop=0;rec.payload.querySelector('.security-reseal').focus({preventScroll:true});
+  if(!rec.generated){rec.payload.innerHTML=content(rec);rec.payload.querySelector('.security-reseal').addEventListener('click',()=>close(rec.tag));rec.payload.querySelector('.security-reseal-bottom').addEventListener('click',()=>close(rec.tag));rec.generated=true}
+  set(rec,'open');rec.payload.querySelector('.security-reseal').focus({preventScroll:true});
  }
  function update(rec,age){
   const i=age<1000?0:age<2200?1:age<3400?2:3;
@@ -571,7 +580,15 @@ const securityAccess=(()=>{
  }
  function close(tag){
   const rec=records.get(tag);if(!rec||rec.state==='sealed')return;
-  set(rec,'sealed');rec.stamp.focus({preventScroll:true});
+  const before=rec.tag.getBoundingClientRect(),wasOpen=rec.state==='open';
+  set(rec,'sealed');
+  // If the reader reseals at the bottom of a long document, retain the card
+  // in view rather than leaving the reader at an unrelated following row.
+  if(wasOpen&&before.bottom>0&&before.top<window.innerHeight){
+   const after=rec.tag.getBoundingClientRect(),dock=Math.max(0,$('control-dock').getBoundingClientRect().bottom||0);
+   if(after.bottom<=dock+32&&after.top<dock)galleryFlow.scrollByPixels(after.top-dock-10);
+  }
+  rec.stamp.focus({preventScroll:true});
  }
  function frame(now){
   for(const rec of active){
