@@ -235,6 +235,34 @@ html{overflow-anchor:none;scroll-behavior:auto;scrollbar-gutter:stable}
 .sealed .security-led{background:#f28c78;box-shadow:0 0 6px #f28c78}
 .sealed.restricted .security-led{background:#e4bf65;box-shadow:0 0 6px #e4bf65}
 .sealed .security-seed{display:none!important}
+
+/* Declassification overlays do not change the original grid slot height. */
+.sealed .security-gl{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:0;pointer-events:none;image-rendering:pixelated}
+.sealed .security-screen.mosaic-active>.security-gl{display:block}
+.sealed .security-stamp{font:inherit;cursor:pointer;pointer-events:auto;width:100%;border-radius:0}
+.sealed .security-stamp:hover,.sealed .security-stamp:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.security-hint{display:block;font-size:10px;letter-spacing:.08em;margin-top:10px}
+.sealed[data-access="sealed"]{cursor:pointer}
+.sealed .security-payload,.sealed .security-warning{position:absolute;inset:0;z-index:4;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;background:var(--ink);color:var(--paper)}
+.sealed .security-payload[hidden],.sealed .security-warning[hidden],.sealed .security-overlay[hidden]{display:none!important}
+.security-payload-bar{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px;background:#201518;color:#f4c0ab;border-bottom:1px solid #a56154;font:10px/1.4 ui-monospace,monospace}
+.restricted .security-payload-bar{background:#201d0f;color:#e8d48f;border-color:#8c793c}
+.security-payload-bar button,.security-warning button{font-size:10px;padding:6px 8px;min-height:32px;background:#100c0e;border:1px solid currentColor;color:inherit}
+.sealed .security-payload .headline{font-size:clamp(23px,2.9vw,35px)}
+.sealed .security-payload .message{padding:14px 10px}
+.sealed .security-warning{display:flex;flex-direction:column;justify-content:center;gap:12px;padding:12px;background:#190c10;color:#ffb6a6;isolation:isolate;overflow:hidden;text-align:center;border:2px solid #e16558}
+.security-warning::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(135deg,#b9453f45 0 12px,transparent 12px 24px);background-size:68px 68px;animation:security-stripes 1.4s linear infinite;opacity:.44}
+.security-warning::after{content:"";position:absolute;inset:-20% 0;z-index:-1;background:linear-gradient(transparent 42%,#ff685033 49%,transparent 56%);animation:security-sweep 2.5s linear infinite}
+.security-warning-title{font:900 clamp(21px,3.4vw,36px)/1.15 ui-monospace,monospace;letter-spacing:.07em;color:#ff826c;text-shadow:2px 0 #8a2227,-2px 0 #611e2c;animation:security-jitter 1.2s ease-in-out infinite;overflow-wrap:anywhere}
+.security-warning-step{font:700 15px/1.4 system-ui,sans-serif}
+.security-warning-log{padding:8px;border:1px solid #9c443c;background:#10090de8;white-space:pre-line;text-align:left;font:10px/1.65 ui-monospace,monospace;color:#e8b7aa}
+.security-progress{height:6px;background:#46252a;border:1px solid #b35a49;overflow:hidden}
+.security-progress i{display:block;height:100%;width:100%;background:#e87058;transform-origin:left;transform:scaleX(0)}
+@keyframes security-stripes{to{background-position:68px 0}}
+@keyframes security-sweep{from{transform:translateY(-65%)}to{transform:translateY(65%)}}
+@keyframes security-jitter{0%,100%{transform:translateX(0)}35%{transform:translateX(-2px)}65%{transform:translateX(2px)}}
+.no-motion .security-gl{display:none!important}
+@media(prefers-reduced-motion:reduce){.security-gl{display:none!important}.security-warning *,.security-warning::before,.security-warning::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -496,17 +524,84 @@ function securityPixels(id,type){
  }
  return '<svg class="security-pixels" viewBox="0 0 '+cols+' '+rows+'" preserveAspectRatio="none" aria-hidden="true" shape-rendering="crispEdges">'+rects+'</svg>';
 }
+
+const securityAccess=(()=>{
+ const active=new Set(),records=new WeakMap();
+ const motionAllowed=()=>motion&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const phases=[
+ ['ACCESS VIOLATION','機密領域への接続を検出','SECURITY EVENT // PRIORITY 09\nSIGNATURE CHECK: FAILED\nRELAY LOCK: ACTIVE'],
+ ['CONTAINMENT FAILURE','封印制御に異常が発生','CLEARANCE: UNKNOWN\nCONTAINMENT: DEGRADED\nISOLATION PROTOCOL: ERROR'],
+ ['UNAUTHORIZED DECODE','未認可の復号を実行中','PAYLOAD RECOVERY: IN PROGRESS\nAUDIT CHANNEL: UNREACHABLE\nOVERRIDE: ACCEPTED'],
+ ['CLASSIFIED // EXPOSED','機密電文の復号完了','CRC: RECOVERED\nDOCUMENT STATE: EXPOSED\nDISPLAY PERMITTED']
+ ];
+ function attach(tag,rec){
+  const q=s=>tag.querySelector(s);
+  Object.assign(rec,{tag,state:'sealed',start:0,stage:-1,payload:q('.security-payload'),overlay:q('.security-overlay'),warning:q('.security-warning'),stamp:q('.security-stamp'),screen:q('.security-screen'),step:q('.security-warning-step'),log:q('.security-warning-log'),progress:q('.security-progress i')});
+  records.set(tag,rec);
+  tag.addEventListener('click',e=>{if(rec.state==='sealed'&&!e.target.closest('button,a,input,select'))open(tag)});
+  rec.stamp.addEventListener('click',()=>open(tag));
+  q('.security-cancel').addEventListener('click',()=>close(tag));
+  tag.addEventListener('keydown',e=>{if(e.key==='Escape'&&rec.state!=='sealed'){e.preventDefault();close(tag)}});
+ }
+ function set(rec,state){
+  rec.state=state;rec.tag.setAttribute('data-access',state);
+  rec.stamp.setAttribute('aria-expanded',String(state==='open'));
+  rec.overlay.hidden=state!=='sealed';rec.warning.hidden=state!=='warning';rec.payload.hidden=state!=='open';
+  if(state==='sealed'){rec.screen.classList.remove('mosaic-active');active.delete(rec)}else active.add(rec);
+ }
+ function content(rec){
+  const {id,type,level,art}=rec,c=languageContext(),issuer=organization('raw'),classified=type==='classified',label=type.toUpperCase();
+  const main=sentence(classified?'doom':'prophecy',c),sub=sentence('anomaly',c),detail=sentence(classified?'admin':'motto',c),warn=sentence('warning',c),code=garble();
+  return '<div class="security-payload-bar"><span>'+label+' / 復号済</span><button type="button" class="security-reseal">再封印 ×</button></div><div class="band"><div class="micro">SEALED ARCHIVE // LEVEL '+esc(level)+'</div><div class="issuer">'+esc(issuer)+'</div><span class="badge">'+label+' / DECODED</span></div>'+crestPanel(art)+'<div class="message"><h2 class="headline">'+esc(main)+'</h2><div class="sub">'+esc(sub)+'</div></div><div class="decree">'+esc(detail)+'</div><div class="warning">'+esc(warn)+'</div><div class="code">'+barcode(id+code)+'<span class="garble">'+esc(code)+'</span><div class="serial"><span>SIG//'+esc(id)+'</span><span>CRC: '+hex(4)+'</span></div></div><div class="foot">'+esc(issuer)+' // '+label+' / INTERNAL ONLY</div>';
+ }
+ function reveal(rec){
+  if(!rec.generated){rec.payload.innerHTML=content(rec);rec.payload.querySelector('.security-reseal').addEventListener('click',()=>close(rec.tag));rec.generated=true}
+  set(rec,'open');rec.payload.scrollTop=0;rec.payload.querySelector('.security-reseal').focus({preventScroll:true});
+ }
+ function update(rec,age){
+  const i=age<1000?0:age<2200?1:age<3400?2:3;
+  if(i!==rec.stage){rec.stage=i;const p=phases[i];rec.warning.querySelector('.security-warning-title').textContent=p[0];rec.step.textContent=p[1];rec.log.textContent=p[2]}
+  rec.progress.style.transform='scaleX('+Math.min(1,Math.max(0,age/4200)).toFixed(3)+')';
+ }
+ function open(tag){
+  const rec=records.get(tag);if(!rec||rec.state!=='sealed')return;
+  if(rec.type==='classified'&&motionAllowed()){
+   rec.start=performance.now();rec.stage=-1;set(rec,'warning');update(rec,0);tag.querySelector('.security-cancel').focus({preventScroll:true});
+  }else reveal(rec);
+ }
+ function close(tag){
+  const rec=records.get(tag);if(!rec||rec.state==='sealed')return;
+  set(rec,'sealed');rec.stamp.focus({preventScroll:true});
+ }
+ function frame(now){
+  for(const rec of active){
+   if(!rec.tag.isConnected){active.delete(rec);continue}
+   if(rec.state==='warning'){
+    const age=Math.max(0,now-rec.start);
+    if(age>=4200||!motionAllowed())reveal(rec);else update(rec,age);
+   }
+  }
+ }
+ function busy(){
+  for(const rec of active){
+   if(!rec.tag.isConnected){active.delete(rec);continue}
+   if(rec.state==='warning')return true;
+   const r=rec.tag.getBoundingClientRect();if(r.bottom>0&&r.top<window.innerHeight)return true;
+  }
+  return false;
+ }
+ return {attach,open,close,frame,busy,reset:()=>active.clear(),state:tag=>records.get(tag)?.state};
+})();
 function sealedTag(type){
  const id=hex(8)+'-'+hex(4),label=type.toUpperCase(),classified=type==='classified',art=uniqueCrest(id,'SEALED',type),tag=document.createElement('article');
  const level=classified?pick(['Σ-4','Ω-7','C-9','Λ-6']):pick(['R-3','R-5','R-8','Δ-2']);
  const ja=classified?'機密指定':'閲覧制限',notice=classified?'CLEARANCE REQUIRED':'ACCESS DENIED';
- tag.className='device new sealed '+type;tag.setAttribute('data-clearance',type);
- tag.setAttribute('aria-label',ja+' / '+label+' / '+notice);
+ tag.className='device new sealed '+type;tag.setAttribute('data-clearance',type);tag.setAttribute('data-access','sealed');tag.setAttribute('aria-label',ja+' / '+label);
  const pal=classified?palettes[4]:palettes[0];
  ['--ink','--paper','--accent','--headline','--alert','--alertInk'].forEach((k,i)=>tag.style.setProperty(k,pal[i]));
  tag.style.setProperty('--crt-phase',(-parseInt(id.slice(0,4),16)/65535*13).toFixed(3)+'s');
- tag.innerHTML='<div class="bezel"><span>PRN / SEALED DOCUMENT</span><span>'+esc(id.slice(0,8))+'</span><i class="led security-led"></i></div><div class="screen">'+securityPixels(id,type)+'<div class="security-overlay"><div class="security-top"><span>'+label+' // LEVEL '+esc(level)+'</span><span>NO DECODE</span></div><div class="security-stamp"><div class="security-en">'+label+'</div><div class="security-ja">'+ja+'</div><div class="security-detail">'+notice+'<br>PAYLOAD REDACTED // CRC: SEALED</div></div><div class="security-bottom"><span>ORIGIN: [REDACTED]</span><span>NOT FOR RELEASE</span></div></div><span class="crest-stage security-seed" data-family="'+esc(art.family)+'" data-seed="'+esc(art.gpuSeed)+'" aria-hidden="true"></span></div>';
- $('gallery').append(tag);total++;$('count').textContent=total.toLocaleString();$('faults').textContent=errors.toLocaleString();return tag;
+ tag.innerHTML='<div class="bezel"><span>PRN / SEALED DOCUMENT</span><span>'+esc(id.slice(0,8))+'</span><i class="led security-led"></i></div><div class="screen security-screen">'+securityPixels(id,type)+'<canvas class="security-gl" width="176" height="416" aria-hidden="true"></canvas><div class="security-overlay"><div class="security-top"><span>'+label+' // LEVEL '+esc(level)+'</span><span>NO DECODE</span></div><button type="button" class="security-stamp" aria-expanded="false"><span class="security-en">'+label+'</span><span class="security-ja" style="display:block">'+ja+'</span><span class="security-detail">'+notice+'<br>PAYLOAD REDACTED // CRC: SEALED</span><span class="security-hint">[ TAP / CLICK TO DECODE ]</span></button><div class="security-bottom"><span>ORIGIN: [REDACTED]</span><span>NOT FOR RELEASE</span></div></div><span class="crest-stage security-seed" data-family="'+esc(art.family)+'" data-seed="'+esc(art.gpuSeed)+'" aria-hidden="true"></span><div class="security-warning" hidden><div class="security-warning-title">ACCESS VIOLATION</div><div class="security-warning-step" role="status"></div><div class="security-warning-log"></div><div class="security-progress" aria-hidden="true"><i></i></div><button type="button" class="security-cancel">復号中止 / ABORT</button></div><div class="security-payload" hidden></div></div>';
+ securityAccess.attach(tag,{id,type,level,art});$('gallery').append(tag);total++;$('count').textContent=total.toLocaleString();$('faults').textContent=errors.toLocaleString();return tag;
 }
 
 function makeTag(force=false){if(force==="classified"||force==="restricted")return sealedTag(force);if(typeof force==="string")return ["doom","misfortune","prophecy","fortune"].includes(force)?omenTag(force):corruptTag(force);let mode=$('mode').value;if(mode==='mixed')mode=pick(['sign','sign','ofuda','ofuda','admin','wide']);const bad=force||chance(Number($('rate').value)/100);if(bad){const p=Math.random();if(p<.16)return corruptTag('noise');if(p<.32)return corruptTag('hex');if(p<.44)return corruptTag('collapse');if(p<.54)return omenTag('doom');if(p<.66)return omenTag('misfortune');if(p<.78)return omenTag('prophecy');if(p<.90)return omenTag('fortune')}if(!bad){const p=Math.random();if(p<.045)return sealedTag('classified');if(p<.09)return sealedTag('restricted')}const clearance=bad?['unverified','⚠ 異常札 / UNVERIFIED']:pick(normalClearances);const c=languageContext(),id=hex(8)+'-'+hex(4),agency=organization(bad?'raw':mode),anomaly=newStatus('anomaly',c),art=uniqueCrest(id,agency,bad?'anomaly':mode),code=garble(),pal=bad?pick([palettes[2],palettes[0],palettes[1]]):mode==='sign'?pick([palettes[0],palettes[0],palettes[0],palettes[4]]):pick(palettes),main=sentence(bad?'anomaly':mode,c),sub=sentence(bad?'anomaly':'motto',c),warn=bad?anomaly:sentence('warning',c),aux=sentence('motto',c),vertical=(mode==='ofuda'&&main.length<=30)||(mode==='sign'&&main.length<=20&&chance(.24)),vsize=main.length>23?21:main.length>17?25:main.length>12?29:35,header=mode==='wide'?pick(D.place):agency,tag=document.createElement('article');
@@ -759,12 +854,50 @@ void main(){
 }
 `;
 
+
+const mosaicFragment=`
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 v_uv;
+uniform vec4 u_seed;
+uniform float u_time;
+uniform float u_kind;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7))+u_seed.x*35.0)*4371.31);}
+void main(){
+ vec2 uv=vec2(v_uv.x,1.0-v_uv.y);
+ float t=u_time*(0.6+u_seed.z*0.9)+u_seed.y*18.0;
+ float row=floor(uv.y*52.0),epoch=floor(t*1.8);
+ float rn=hash(vec2(row,epoch)),tear=smoothstep(0.77,0.98,rn);
+ vec2 cell=floor(vec2(uv.x*22.0+floor((rn-0.5)*7.0)*tear,uv.y*52.0));
+ vec2 group=vec2(floor(cell.x/2.0),cell.y);
+ float fixedNoise=hash(group+u_seed.xy*73.0);
+ float pulse=0.5+0.5*sin(t*2.0+hash(group)*6.283);
+ float changing=hash(group+vec2(epoch*1.17,epoch*0.37));
+ float y=(cell.y+0.5)/52.0,x=(cell.x+0.5)/22.0;
+ float band=step(0.72,y)*step(y,0.88),header=step(y,0.10);
+ float glyph=1.0-smoothstep(0.07,0.17,abs(length(vec2((x-0.5),(y-0.21)*2.6))-0.29));
+ glyph*=step(0.10,y)*step(y,0.33);
+ float txt=step(0.34,y)*step(y,0.68)*step(0.4,fixedNoise)*step(0.12,x)*step(x,0.88);
+ float signal=max(max(header*0.6,glyph*0.8),max(txt*0.7,band*0.9));
+ float value=0.065+fixedNoise*0.18+signal*(0.18+fixedNoise*0.30);
+ vec3 tint=mix(vec3(0.66,0.56,0.28),vec3(0.72,0.34,0.29),u_kind);
+ vec3 col=mix(vec3(value),tint*value*1.35,0.12+0.62*glyph+0.20*tear);
+ float loss=step(0.88,changing)*tear;
+ col=mix(col,vec3(0.025,0.033,0.04),loss*0.9);
+ col+=tint*(0.03*pulse+0.12*tear*changing);
+ col+=tint*exp(-abs(y-fract(t*0.11+u_seed.w))*40.0)*0.14;
+ gl_FragColor=vec4(clamp(col,0.0,0.83),0.91);
+}
+`;
 const crestGPU=(()=>{
  const W=320,H=168,MAX_CRESTS=8,MAX_SIGNALS=8,FRAME_MS=1000/15;
- let gl=null,canvas=null,buffer=null,crestProgram=null,signalProgram=null,tex=null,ready=false,lastFrame=-1000,startTime=null,contextLost=false;
+ let gl=null,canvas=null,buffer=null,crestProgram=null,signalProgram=null,mosaicProgram=null,tex=null,ready=false,lastFrame=-1000,startTime=null,contextLost=false;
  let active=new Set(),cache=new WeakMap(),lastStatus='';
  function status(s){if(lastStatus===s)return;lastStatus=s;const el=$('gpu-status');if(el)el.textContent=s}
- function deactivate(el){el.classList.remove('gl-active','signal-active')}
+ function deactivate(el){el.classList.remove('gl-active','signal-active','mosaic-active')}
  function releaseActive(){for(const el of active)deactivate(el);active.clear()}
  function compile(type,src){
   const shader=gl.createShader(type);if(!shader)throw Error('shader allocation');
@@ -786,7 +919,7 @@ const crestGPU=(()=>{
   gl.useProgram(p.p);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.enableVertexAttribArray(p.loc);gl.vertexAttribPointer(p.loc,2,gl.FLOAT,false,0,0);
  }
  function setup(){
-  ready=false;signalProgram=null;crestProgram=null;cache=new WeakMap();
+  ready=false;signalProgram=null;crestProgram=null;mosaicProgram=null;cache=new WeakMap();
   try{
    if(!canvas){
     canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
@@ -804,6 +937,7 @@ const crestGPU=(()=>{
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
    }catch(err){signalProgram=null;console.warn('PRN signal shader:',err)}
+   try{mosaicProgram=build(mosaicFragment,['seed','time','kind'])}catch(err){mosaicProgram=null;console.warn('PRN mosaic shader:',err)}
    gl.viewport(0,0,W,H);gl.disable(gl.BLEND);ready=true;status(signalProgram?'WEBGL / READY':'WEBGL / CREST ONLY');
   }catch(err){releaseActive();status('SVG / FALLBACK');console.warn('PRN WebGL:',err)}
  }
@@ -881,12 +1015,18 @@ const crestGPU=(()=>{
   gl.uniform1i(u.mask,0);gl.uniform4fv(u.seed,d.seed);gl.uniform3fv(u.color,d.color);gl.uniform2f(u.size,d.w,d.h);gl.uniform1f(u.kind,d.kind);gl.uniform1f(u.time,t);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);d.ctx.clearRect(0,0,W,H);d.ctx.drawImage(canvas,0,0,W,H);stage.classList.add('signal-active');return true;
  }
+ function renderMosaic(panel,t){
+  const stage=panel.stage;let d=cache.get(stage);
+  if(!d){const dst=stage.querySelector('canvas.security-gl'),ctx=dst?.getContext('2d',{alpha:true});if(!ctx)return false;d={ctx,dst,seed:seedOf(stage),kind:stage.closest('.classified')?1:0};cache.set(stage,d)}
+  const u=mosaicProgram.u;gl.uniform4fv(u.seed,d.seed);gl.uniform1f(u.time,t);gl.uniform1f(u.kind,d.kind);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  d.ctx.clearRect(0,0,d.dst.width,d.dst.height);d.ctx.imageSmoothingEnabled=false;d.ctx.drawImage(canvas,0,0,d.dst.width,d.dst.height);stage.classList.add('mosaic-active');return true;
+ }
  function frame(now){
   if(!ready||contextLost)return;
   if(!motion||document.hidden||matchMedia('(prefers-reduced-motion: reduce)').matches){if(active.size)releaseActive();status('WEBGL / PAUSED');return}
   if(now-lastFrame<FRAME_MS)return;lastFrame=now;if(startTime===null)startTime=now;
   const top=Math.max(0,$('control-dock').getBoundingClientRect().bottom||0),t=((now-startTime)/1000)%3600,next=new Set();
-  let nc=0,ns=0;
+  let nc=0,ns=0,nm=0;
   try{
    use(crestProgram);
    for(const panel of visible('.crest-stage',MAX_CRESTS,top))if(renderCrest(panel,t)){next.add(panel.stage);nc++}
@@ -901,8 +1041,9 @@ const crestGPU=(()=>{
      try{if(renderSignal(panel,t)){next.add(panel.stage);ns++}}catch(err){deactivate(panel.stage);cache.delete(panel.stage);console.warn('PRN signal overlay:',err)}
     }
    }
+   if(mosaicProgram){use(mosaicProgram);for(const panel of visible('.sealed[data-access="sealed"] .security-screen',4,top)){try{if(renderMosaic(panel,t)){next.add(panel.stage);nm++}}catch(err){deactivate(panel.stage);cache.delete(panel.stage);console.warn('PRN mosaic:',err)}}}
    for(const stage of active)if(!next.has(stage))deactivate(stage);
-   active=next;status('WEBGL / '+nc+' CREST · '+ns+' FX'+(signalProgram?'':' / SVG TEXT'));
+   active=next;status('WEBGL / '+nc+' CREST · '+ns+' FX · '+nm+' MASK'+(signalProgram?'':' / SVG TEXT'));
   }catch(err){for(const stage of next)deactivate(stage);ready=false;releaseActive();status('SVG / FALLBACK');console.warn('PRN WebGL frame:',err)}
  }
  return {setup,frame,releaseActive};
@@ -1267,7 +1408,7 @@ const galleryFlow=(()=>{
  }
  function room(){
   const g=gallery();if(g.children.length<LIMIT)return true;
-  if(busy()||controlDock.busy())return false;
+  if(busy()||controlDock.busy()||securityAccess.busy())return false;
   const n=columns(),row=Array.from(g.children).slice(0,n),anchor=g.children[n],r=root();
   if(row.length!==n||!anchor||!r)return false;
   if(row.some(card=>card.getBoundingClientRect().bottom>0))return false;
@@ -1337,8 +1478,8 @@ const galleryFlow=(()=>{
 function batch(n){galleryFlow.request(n)}
 function toggleButton(id,on,label){const b=$(id);b.setAttribute('aria-pressed',String(on));b.textContent=label+' '+(on?'ON':'OFF')}
 function start(){clearInterval(timer);timer=null;if(auto)timer=setInterval(()=>galleryFlow.autoReceive(),Number($('interval').value)*1000)}
-function tick(t){if(scrolling&&last&&!controlDock.busy()&&!galleryFlow.busy(t)){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)galleryFlow.scrollByPixels(dy)}}else carry=0;last=t;controlDock.frame(t);galleryFlow.frame(t);radioRelay.frame(t);terminalRelay.frame(t);backgroundGPU.frame(t);crestGPU.frame(t);requestAnimationFrame(tick)}
-$('one').onclick=()=>galleryFlow.request(1);$('batch').onclick=()=>batch(8);$('special').onclick=()=>{const type=$('special-type').value;galleryFlow.request(1,type==='random'?true:type)};$('auto').onclick=()=>{auto=!auto;toggleButton('auto',auto,'自動受信');start()};$('scroll').onclick=()=>{scrolling=!scrolling;toggleButton('scroll',scrolling,'スクロール')};$('motion').onclick=()=>{motion=!motion;if(!motion)crestGPU.releaseActive();document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出')};$('clear').onclick=()=>{crestGPU.releaseActive();$('gallery').replaceChildren();total=errors=0;$('count').textContent=$('faults').textContent='0';galleryFlow.clear()};$('interval').oninput=()=>{$('seconds').textContent=$('interval').value+'秒';start()};$('rate').oninput=()=>{$('percent').textContent=$('rate').value+'%'};
+function tick(t){if(scrolling&&last&&!controlDock.busy()&&!galleryFlow.busy(t)&&!securityAccess.busy()){carry+=Math.min(t-last,50)*.040;const dy=Math.floor(carry);carry-=dy;if(dy){const root=document.scrollingElement;if(root.scrollTop+root.clientHeight<root.scrollHeight-2)galleryFlow.scrollByPixels(dy)}}else carry=0;last=t;securityAccess.frame(t);controlDock.frame(t);galleryFlow.frame(t);radioRelay.frame(t);terminalRelay.frame(t);backgroundGPU.frame(t);crestGPU.frame(t);requestAnimationFrame(tick)}
+$('one').onclick=()=>galleryFlow.request(1);$('batch').onclick=()=>batch(8);$('special').onclick=()=>{const type=$('special-type').value;galleryFlow.request(1,type==='random'?true:type)};$('auto').onclick=()=>{auto=!auto;toggleButton('auto',auto,'自動受信');start()};$('scroll').onclick=()=>{scrolling=!scrolling;toggleButton('scroll',scrolling,'スクロール')};$('motion').onclick=()=>{motion=!motion;if(!motion)crestGPU.releaseActive();document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出')};$('clear').onclick=()=>{securityAccess.reset();crestGPU.releaseActive();$('gallery').replaceChildren();total=errors=0;$('count').textContent=$('faults').textContent='0';galleryFlow.clear()};$('interval').oninput=()=>{$('seconds').textContent=$('interval').value+'秒';start()};$('rate').oninput=()=>{$('percent').textContent=$('rate').value+'%'};
 if(motion)scrolling=true;document.body.classList.toggle('no-motion',!motion);toggleButton('motion',motion,'演出');toggleButton('scroll',scrolling,'スクロール');controlDock.setup();galleryFlow.setup();batch(12);start();crestGPU.setup();backgroundGPU.setup();requestAnimationFrame(tick);
 </script>
 </body></html>
